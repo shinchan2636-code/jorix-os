@@ -33,10 +33,13 @@ jobs:
       - name: Build installer image
         run: |
           set -euxo pipefail
+          IMAGE="ghcr.io/shinchan2636-code/jorix-os:latest"
           sudo podman build \
             --cap-add sys_admin \
             --security-opt label=disable \
-            --volume /var/lib/containers/storage:/usr/lib/containers/storage:ro \
+            --build-arg BASE_IMAGE="$IMAGE" \
+            --build-arg INSTALL_IMAGE_PAYLOAD="$IMAGE" \
+            --build-arg FLATPAK_DIR_SHORTNAME="kde_flatpaks" \
             --tag localhost/jorix-os-installer:latest \
             ./installer
 
