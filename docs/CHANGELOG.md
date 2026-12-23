@@ -13,6 +13,8 @@
 - Public repository `shinchan2636-code/jorix-os` created from the template through GitHub in Chrome.
 - Changes pushed on branch `jorix-phase-1` with a pull request, so the image build is tested before anything is published.
 
+- Pull request #2 build passed (run 51455004020): image built, branding self-check and `bootc container lint` passed. Publish and signing steps are skipped on pull requests.
+
 ### Not done yet
 - Signing key: the repository secret `SIGNING_SECRET` must be added by the owner (the build session is not allowed to write secrets).
 - Nothing has been published or booted yet.
