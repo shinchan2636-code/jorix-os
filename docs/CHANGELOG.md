@@ -1,0 +1,18 @@
+# Jorix OS: change log
+
+## 24 December 2026
+
+- Project started. Name: Jorix OS. Purpose: free public release.
+- Chose a custom Linux OS on the Bazzite base, built with the Universal Blue image template (template commit `43906e4`, 15 December 2026).
+- `image-template.env`: image name `jorix-os`, organisation `shinchan2636-code`, new description and keywords.
+- `disk_config/*.toml`: installer now switches to `ghcr.io/shinchan2636-code/jorix-os:latest`.
+- `build_files/build.sh`: removed the template's example package (tmux) and example service; added the Jorix OS display name with a self-check that fails the build if it does not apply.
+- `README.md`: replaced with the Jorix OS readme. The template's guide is kept at `docs/UPSTREAM-TEMPLATE-README.md`.
+- Added `docs/PROJECT-PLAN.md`, `docs/CHECKLIST.md`, `docs/CHANGELOG.md`.
+
+- Public repository `shinchan2636-code/jorix-os` created from the template through GitHub in Chrome.
+- Changes pushed on branch `jorix-phase-1` with a pull request, so the image build is tested before anything is published.
+
+### Not done yet
+- Signing key: the repository secret `SIGNING_SECRET` must be added by the owner (the build session is not allowed to write secrets).
+- Nothing has been published or booted yet.
