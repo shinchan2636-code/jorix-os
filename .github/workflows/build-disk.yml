@@ -41,7 +41,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        disk-type: ["qcow2", "anaconda-iso"]
+        # anaconda-iso removed: bootc-image-builder cannot build it for Bazzite-based images (osbuild/image-builder#2866). The ISO comes from build-iso.yml.
+        disk-type: ["qcow2"]
     permissions:
       contents: read
       packages: read
