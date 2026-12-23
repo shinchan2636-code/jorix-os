@@ -17,6 +17,9 @@
 
 - Pull request #2 merged. Published build passed (run 51459513951): image built, pushed to GHCR and signed keyless.
 
+- First ISO build failed (run 51461103302). Two root causes, both from the template: the workflow asks for `disk_config/iso.toml`, which did not exist (only `iso-kde.toml` / `iso-gnome.toml`); and bootc-image-builder fails on `ubuntu-26.04` runners with `mount: /run/osbuild/containers/storage: permission denied`.
+- Fix: renamed `iso-kde.toml` to `iso.toml` (Bazzite is KDE) and pinned the disk workflow to `ubuntu-24.04` runners.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
 - Installer ISO not built yet.
