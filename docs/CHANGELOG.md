@@ -16,5 +16,5 @@
 - Pull request #2 build passed (run 51455004020): image built, branding self-check and `bootc container lint` passed. Publish and signing steps are skipped on pull requests.
 
 ### Not done yet
-- Signing key: the repository secret `SIGNING_SECRET` must be added by the owner (the build session is not allowed to write secrets).
+- Signing changed to keyless (Sigstore, using the workflow's GitHub identity), so no private key or repository secret is needed. Not proven until the first published build passes.
 - Nothing has been published or booted yet.

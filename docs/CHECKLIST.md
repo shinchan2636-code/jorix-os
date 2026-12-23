@@ -12,7 +12,7 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] OS display name set to "Jorix OS" in the build script, with a self-check
 - [x] Project documents written (plan, checklist, change log)
 - [x] Public repository `shinchan2636-code/jorix-os` created
-- [ ] Signing key made; private key stored as the `SIGNING_SECRET` repository secret; `cosign.pub` committed
+- [ ] Image signed (keyless, with the build workflow's GitHub identity; no private key to store)
 - [x] Pull request build green on GitHub Actions (builds the image, does not publish). Evidence: run 51455004020, pull request #2
 - [ ] Merged to `main`; published build green
 - [ ] Image visible at `ghcr.io/shinchan2636-code/jorix-os`
