@@ -28,6 +28,8 @@
 - Live ISO build failed once (run 51463978473): `cp: cannot stat '/root/packages/installer/branding/*'`. Root cause: I had widened a pattern so the installer copied Bazzite artwork, but Bazzite no longer ships that folder. Fix: restored the original pattern, so no Bazzite artwork is copied (wanted anyway).
 - qcow2 disk image built successfully (run 51461972236) after the `ubuntu-24.04` pin.
 
+- Live ISO build failed again (run 51465380094): the Titanoboa example is out of date against current Bazzite (it disables services that no longer exist). Changed approach instead of patching line by line: `installer/` is now Bazzite's own maintained installer (ublue-os/bazzite `installer/`, commit 7f9bea0), with the image taken from a build argument and the ISO label renamed.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
 - Installer ISO not built yet.
