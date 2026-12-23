@@ -12,10 +12,11 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] OS display name set to "Jorix OS" in the build script, with a self-check
 - [x] Project documents written (plan, checklist, change log)
 - [x] Public repository `shinchan2636-code/jorix-os` created
-- [ ] Image signed (keyless, with the build workflow's GitHub identity; no private key to store)
+- [x] Image signed (keyless, with the build workflow's GitHub identity; no private key to store). Evidence: `Sign container image` passed in run 51459513951
 - [x] Pull request build green on GitHub Actions (builds the image, does not publish). Evidence: run 51455004020, pull request #2
-- [ ] Merged to `main`; published build green
-- [ ] Image visible at `ghcr.io/shinchan2636-code/jorix-os`
+- [x] Merged to `main`; published build green. Evidence: run 51459513951
+- [x] Image pushed to `ghcr.io/shinchan2636-code/jorix-os` (`Push To GHCR` passed)
+- [ ] Package visibility confirmed as public
 
 ## Phase 2: installer and VM test
 
