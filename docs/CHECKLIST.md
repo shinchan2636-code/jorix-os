@@ -16,12 +16,12 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] Pull request build green on GitHub Actions (builds the image, does not publish). Evidence: run 51455004020, pull request #2
 - [x] Merged to `main`; published build green. Evidence: run 51459513951
 - [x] Image pushed to `ghcr.io/shinchan2636-code/jorix-os` (`Push To GHCR` passed)
-- [ ] Package visibility confirmed as public
+- [x] Package visibility confirmed as public (checked on the GHCR package page)
 
 ## Phase 2: installer and VM test
 
 ### Must
-- [ ] ISO built by the "Build disk images" workflow
+- [ ] Live ISO built by the "Build live ISO" workflow (Titanoboa)
 - [ ] ISO downloaded to `B:\JorixOS\iso`
 - [ ] Virtual machine boots and installs from the ISO
 - [ ] "About" screen shows Jorix OS
@@ -33,7 +33,7 @@ Sorted by MoSCoW. Tick only when there is evidence.
 ## Phase 3: app layers and branding
 
 ### Must
-- [ ] Logo, wallpaper, boot screen, installer branding (no Bazzite or Fedora marks)
+- [ ] Logo, wallpaper, boot screen, installer branding (no Bazzite or Fedora marks; the live installer currently shows Bazzite artwork)
 
 ### Should
 - [ ] Waydroid first-boot setup
@@ -47,6 +47,7 @@ Sorted by MoSCoW. Tick only when there is evidence.
 
 ### Must
 - [ ] Security review (no keys in the repository, signing verified)
+- [ ] Signature policy shipped so installed systems verify updates (currently unverified)
 - [ ] Licence and trademark check (attribution to Bazzite / Universal Blue / Fedora)
 - [ ] Install guide
 

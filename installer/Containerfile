@@ -1,0 +1,8 @@
+# run with --cap-add sys_admin --security-opt label=disable --squash
+
+# Vendored from ublue-os/titanoboa examples/bazzite (commit cb43b4b, Apache-2.0), adapted for Jorix OS.
+FROM ghcr.io/shinchan2636-code/jorix-os:latest
+COPY ./src /src
+RUN --mount=type=cache,target=/var/tmp/libdnf5,id=libdnf5 \
+    /src/build.sh
+RUN rm -fr /src

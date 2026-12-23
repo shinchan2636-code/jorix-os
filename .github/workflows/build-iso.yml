@@ -1,0 +1,66 @@
+---
+name: Build live ISO
+
+# Builds the Jorix OS live/installer ISO with Titanoboa, the same tool Bazzite
+# uses for its own ISOs. bootc-image-builder's anaconda-iso cannot build
+# Bazzite-based images (osbuild/image-builder#2866).
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build live ISO
+    # shortcut: 24.04 because privileged image builds fail to mount on 26.04 runners; move back when upstream fixes it
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Maximize build space
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+        with:
+          remove-codeql: true
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Build installer image
+        run: |
+          set -euxo pipefail
+          sudo podman build \
+            --cap-add sys_admin \
+            --security-opt label=disable \
+            --volume /var/lib/containers/storage:/usr/lib/containers/storage:ro \
+            --tag localhost/jorix-os-installer:latest \
+            ./installer
+
+      - name: Build ISO
+        id: iso
+        uses: ublue-os/titanoboa@cb43b4bd9a015fa70dd12a92668fb8d928128416 # main, 2026-11-28
+        with:
+          image-ref: localhost/jorix-os-installer:latest
+
+      - name: Rename and checksum
+        env:
+          ISO: ${{ steps.iso.outputs.iso-dest }}
+        run: |
+          set -euxo pipefail
+          mkdir -p output
+          mv "$ISO" output/jorix-os-live.iso
+          (cd output && sha256sum jorix-os-live.iso | tee jorix-os-live.iso-CHECKSUM)
+          ls -lh output
+
+      - name: Upload ISO
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jorix-os-live-iso
+          path: output/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

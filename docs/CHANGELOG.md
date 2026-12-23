@@ -20,6 +20,11 @@
 - First ISO build failed (run 51461103302). Two root causes, both from the template: the workflow asks for `disk_config/iso.toml`, which did not exist (only `iso-kde.toml` / `iso-gnome.toml`); and bootc-image-builder fails on `ubuntu-26.04` runners with `mount: /run/osbuild/containers/storage: permission denied`.
 - Fix: renamed `iso-kde.toml` to `iso.toml` (Bazzite is KDE) and pinned the disk workflow to `ubuntu-24.04` runners.
 
+- Second ISO build failed (run 51461972236) with `requested repository not found: for distribution "bazzite-45"`. Root cause: upstream bug osbuild/image-builder#2866; bootc-image-builder cannot build an Anaconda ISO for any Bazzite-based image.
+- Fix: added `installer/` (vendored from ublue-os/titanoboa `examples/bazzite`, commit cb43b4b, pointed at the Jorix OS image) and `.github/workflows/build-iso.yml`, which builds a live ISO with Titanoboa, the tool Bazzite uses for its own ISOs. Removed the dead `anaconda-iso` leg from `build-disk.yml`.
+- Known gap: installed systems track the image as unverified (`ostree-unverified-registry`) until a signature policy for the keyless-signed image is shipped. The live installer still shows Bazzite artwork and wording.
+- Confirmed in the browser: the `jorix-os` package on GHCR is Public and carries a `.sig` signature tag.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
 - Installer ISO not built yet.
