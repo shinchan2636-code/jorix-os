@@ -25,6 +25,9 @@
 - Known gap: installed systems track the image as unverified (`ostree-unverified-registry`) until a signature policy for the keyless-signed image is shipped. The live installer still shows Bazzite artwork and wording.
 - Confirmed in the browser: the `jorix-os` package on GHCR is Public and carries a `.sig` signature tag.
 
+- Live ISO build failed once (run 51463978473): `cp: cannot stat '/root/packages/installer/branding/*'`. Root cause: I had widened a pattern so the installer copied Bazzite artwork, but Bazzite no longer ships that folder. Fix: restored the original pattern, so no Bazzite artwork is copied (wanted anyway).
+- qcow2 disk image built successfully (run 51461972236) after the `ubuntu-24.04` pin.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
 - Installer ISO not built yet.
