@@ -5,23 +5,11 @@ set -ouex pipefail
 # Copy the contents of system_files/ of the git repo to /
 cp -avf "/ctx/system_files"/. /
 
-### Install packages
-
-# Packages can be installed from any enabled yum repo on the image.
-# RPMfusion repos are available by default in ublue main images
-# List of rpmfusion packages can be found here:
-# https://mirrors.rpmfusion.org/mirrorlist?path=free/fedora/updates/43/x86_64/repoview/index.html&protocol=https&redirect=1
-
-# this installs a package from fedora repos
-dnf5 install -y tmux
-
-# Use a COPR Example:
-#
-# dnf5 -y copr enable ublue-os/staging
-# dnf5 -y install package
-# Disable COPRs so they don't end up enabled on the final image:
-# dnf5 -y copr disable ublue-os/staging
-
-#### Example for enabling a System Unit File
-
-systemctl enable podman.socket
+### Jorix OS branding
+# Only the display name changes. ID/VARIANT_ID stay as Bazzite's because
+# Bazzite's own tools (ujust, updater) read them.
+OS_RELEASE=/usr/lib/os-release
+grep -q '^PRETTY_NAME=' "$OS_RELEASE"   # fail the build if the file layout changes
+sed -i 's|^PRETTY_NAME=.*|PRETTY_NAME="Jorix OS (based on Bazzite)"|' "$OS_RELEASE"
+sed -i 's|^NAME=.*|NAME="Jorix OS"|' "$OS_RELEASE"
+grep -q '^NAME="Jorix OS"$' "$OS_RELEASE"   # self-check: branding applied
