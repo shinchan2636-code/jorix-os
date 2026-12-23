@@ -15,6 +15,10 @@
 
 - Pull request #2 build passed (run 51455004020): image built, branding self-check and `bootc container lint` passed. Publish and signing steps are skipped on pull requests.
 
+- Pull request #2 merged. Published build passed (run 51459513951): image built, pushed to GHCR and signed keyless.
+
 ### Not done yet
+- Package visibility on GHCR not confirmed as public.
+- Installer ISO not built yet.
 - Signing changed to keyless (Sigstore, using the workflow's GitHub identity), so no private key or repository secret is needed. Not proven until the first published build passes.
 - Nothing has been published or booted yet.
