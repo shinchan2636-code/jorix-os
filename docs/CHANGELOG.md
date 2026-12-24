@@ -57,6 +57,8 @@
 
 - Android probe: three runs failed with `waydroid init` exiting 1 and no output. Root cause found with SELinux audit records: the test started Waydroid from a plain service (`initrc_t`), which moved it into the confined `waydroid_t` domain where it could not even write its log. That is a fault in the test method, not evidence about the OS. The test now runs in the administrator-shell context.
 
+- Android probe passed (run 51576214290): `waydroid init` with Bazzite's image sources downloaded LineageOS 20 (2.3 GB on disk), the container service is active, and `waydroid status` reports the session as stopped, which is expected with nobody logged in. Not yet proven: starting an Android session on a desktop, installing an app, graphics speed.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
 - Install to disk not tested; only the live boot is proven.

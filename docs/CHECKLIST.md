@@ -43,6 +43,19 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [ ] Tested on real hardware (drivers, Wi-Fi, graphics, sound, suspend). A virtual machine cannot prove this
 - [ ] Rollback actually booted back into (only queued so far)
 
+## Stage 3: Android first-boot setup
+
+### Must
+- [x] Android images download and initialise on an installed Jorix OS. Evidence: run 51576214290 (LineageOS 20, 2.3 GB)
+- [x] Android container service starts
+- [ ] "Set up Android apps" button for the user (opt-in, because it downloads about 1 GB)
+- [ ] Android session starts on the desktop
+- [ ] An Android app installs and opens
+
+### Should
+- [ ] Android windows integrated with the desktop (multi-window)
+- [ ] Tested on real hardware, including Nvidia graphics
+
 ## Phase 3: app layers and branding
 
 ### Must
