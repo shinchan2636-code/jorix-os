@@ -61,6 +61,9 @@ if [ "$n" = 2 ] || [ -z "$candidate" ]; then
   p "SCREENSHOT login-screen"
   sleep 8
   useradd -m -G wheel jorixtest
+  # keep the screen on and unlocked, so screenshots show the apps
+  systemctl --global mask plasma-powerdevil.service
+  runuser -u jorixtest -- bash -c 'mkdir -p ~/.config; printf "[Daemon]\nAutolock=false\nLockOnResume=false\n" > ~/.config/kscreenlockerrc'
   mkdir -p /etc/sddm.conf.d /etc/plasmalogin.conf.d
   printf '[Autologin]\nUser=jorixtest\nSession=plasma\n' | tee /etc/sddm.conf.d/zz-test.conf /etc/plasmalogin.conf.d/zz-test.conf >/dev/null
   systemctl restart display-manager.service

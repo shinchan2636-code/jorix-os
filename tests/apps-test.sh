@@ -1,6 +1,10 @@
 # Sourced by installed-system-test.sh after the test user has logged in.
 # Runs the real command behind each Jorix Welcome button in that user's desktop session.
-u() { systemd-run --user -M jorixtest@ --collect --quiet bash -c "$1" 2>&1 | info run; }
+# KillMode=process: launchers such as gtk-launch exit at once, and the app must outlive them.
+u() { systemd-run --user -M jorixtest@ --collect --quiet -p KillMode=process bash -c "$1" 2>&1 | info run; }
+# Is a program matching $1 running? Shells are ignored: their command line contains the pattern too.
+app() { local pid; for pid in $(pgrep -u jorixtest -f "$1"); do
+  case "$(cat /proc/$pid/comm 2>/dev/null)" in ""|bash|sh|nohup|setsid|timeout) ;; *) return 0;; esac; done; return 1; }
 shot() { sleep "${2:-1}"; p "SCREENSHOT $1"; sleep 8; }
 button() { python3 - "$1" "${2:-}" <<'PY'
 import sys, yaml
@@ -13,12 +17,11 @@ PY
 wait_for() { local t=$1; shift; for _ in $(seq 1 $((t / 5))); do "$@" >/dev/null 2>&1 && return 0; sleep 5; done; return 1; }
 opens() { # name, button id, process pattern, seconds
   u "$(button "$2")"
-  check "button-$1" wait_for "$4" pgrep -u jorixtest -f "$3"
-  shot "$1" 12
+  check "button-$1" wait_for "$4" app "$3"
+  shot "$1" "${5:-15}"
   pkill -u jorixtest -f "$3"; sleep 3
 }
 echo 'jorixtest ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/zz-test
-u 'kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false; systemctl --user mask --now plasma-powerdevil'
 pkill -u jorixtest -f jorix-welcome.py
 
 opens store jorix-store '[Bb]azaar' 60
@@ -26,7 +29,7 @@ opens webapps jorix-webapps 'webapp-manager' 60
 opens advanced jorix-advanced '/usr/share/yafti/yafti.yml' 60
 opens lutris jorix-lutris '[l]utris' 90
 opens winboat jorix-winboat '/usr/lib/winboat/winboat|/usr/bin/winboat' 60
-opens steam jorix-steam 'steam' 90
+opens steam jorix-steam 'steam' 90 45
 opens open-windows jorix-open-windows 'kdialog' 60
 for b in jorix-what-runs jorix-help; do
   url=$(button $b | grep -o 'https://[^ "]*')
@@ -40,7 +43,7 @@ done
 # Opening a known Windows installer by file type: the choice window must appear.
 runuser -u jorixtest -- bash -c 'printf MZ > ~/vlc-3.0.21-win64.exe'
 u 'xdg-open ~/vlc-3.0.21-win64.exe'
-check exe-opens-helper wait_for 30 pgrep -u jorixtest -f 'kdialog.*vlc'
+check exe-opens-helper wait_for 30 app 'kdialog.*vlc'
 shot exe-choices 4
 pkill -u jorixtest kdialog
 
@@ -54,7 +57,7 @@ entry=$(ls /home/jorixtest/.local/share/applications/jorix-windows-*.desktop 2>/
 p "INFO menu-entry $entry"
 check exe-install-adds-menu-entry test -n "$entry"
 u "gtk-launch $(basename "$entry")"
-check exe-installed-program-opens wait_for 120 pgrep -u jorixtest -f '7zFM.exe'
+check exe-installed-program-opens wait_for 120 app '7zFM.exe'
 shot windows-program 15
 pkill -u jorixtest -f '7zFM|wineserver|umu'
 
@@ -66,6 +69,8 @@ check button-android-setup test -s /var/lib/waydroid/images/system.img
 u "$(button jorix-android-open)"
 booted() { [ "$(waydroid shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n')" = 1 ]; }
 check android-boots wait_for 420 booted
+p "INFO android-boot-completed [$(waydroid shell getprop sys.boot_completed 2>&1 | tr -d '\r' | tr '\n' ' ')]"
+p "INFO android-network $(waydroid shell ping -c1 -W5 1.1.1.1 2>&1 | grep -o '[0-9]* received')"
 runuser -u jorixtest -- env XDG_RUNTIME_DIR=/run/user/1000 waydroid status 2>&1 | info android-status
 shot android 20
 runuser -u jorixtest -- curl -fsSL -o /home/jorixtest/fdroid.apk https://f-droid.org/F-Droid.apk
@@ -73,6 +78,7 @@ u 'waydroid app install ~/fdroid.apk'
 has_app() { waydroid shell pm list packages 2>/dev/null | grep -q org.fdroid.fdroid; }
 check android-app-installs wait_for 120 has_app
 u 'waydroid app launch org.fdroid.fdroid'
-check android-app-opens wait_for 90 waydroid shell pidof org.fdroid.fdroid
+fdroid_runs() { [ -n "$(waydroid shell pidof org.fdroid.fdroid 2>/dev/null | tr -d '\r\n ')" ]; }
+check android-app-opens wait_for 120 fdroid_runs
 shot android-app 25
 tail -n 12 /var/lib/waydroid/waydroid.log 2>/dev/null | cut -c1-200 | info android-log
