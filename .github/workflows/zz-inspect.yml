@@ -1,0 +1,26 @@
+---
+# TEMPORARY: inspects the published image so branding paths are known. Removed before merge.
+name: Inspect image
+on:
+  pull_request:
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          sudo podman run --rm ghcr.io/shinchan2636-code/jorix-os:latest bash -c '
+          echo "### os-release"; cat /usr/lib/os-release
+          echo "### wallpapers"; ls -la /usr/share/wallpapers /usr/share/backgrounds 2>&1 | head -60
+          echo "### lnf defaults"; grep -rn "Image=\|^\[Wallpaper\]" /usr/share/plasma/look-and-feel/*/contents/defaults 2>&1 | head; ls /usr/share/plasma/look-and-feel
+          echo "### kdeglobals"; cat /etc/xdg/kdeglobals 2>&1 | head -40; cat /usr/share/kde-settings/kde-profile/default/xdg/kdeglobals 2>&1 | head -40
+          echo "### plasmarc etc"; ls /etc/xdg | head -80; cat /etc/xdg/plasmarc 2>&1 | head -20
+          echo "### about"; cat /etc/xdg/kcm-about-distrorc 2>&1
+          echo "### pixmaps"; ls -la /usr/share/pixmaps | grep -i -E "logo|bazzite|fedora|ublue" | head -40
+          echo "### icons"; find /usr/share/icons -iname "*distributor*" -o -iname "*start-here*" -o -iname "*bazzite*" -o -iname "*fedora-logo*" 2>/dev/null | head -80
+          echo "### plymouth"; ls /usr/share/plymouth/themes; ls -la /usr/share/plymouth/themes/spinner | grep -i -E "watermark|logo"; cat /usr/share/plymouth/plymouthd.defaults; cat /etc/plymouth/plymouthd.conf 2>&1
+          echo "### autostart"; ls /etc/xdg/autostart; ls /etc/skel/.config/autostart 2>&1; grep -rli "portal\|yafti" /etc/xdg/autostart /usr/share/applications /etc/skel 2>/dev/null | head
+          echo "### portal desktop"; for f in $(grep -rli "bazzite portal\|yafti" /usr/share/applications /etc/xdg/autostart 2>/dev/null | head -4); do echo "--- $f"; cat "$f"; done
+          echo "### sddm"; cat /etc/sddm.conf.d/* /usr/lib/sddm/sddm.conf.d/* 2>&1 | head -40; ls /usr/share/sddm/themes
+          echo "### layout launcher icon"; grep -rn "icon" /usr/share/plasma/look-and-feel/*/contents/layouts/*.js 2>/dev/null | head; grep -rn "start-here\|distributor-logo\|bazzite" /usr/share/plasma/layout-templates /usr/share/plasma/plasmoids/org.kde.plasma.kickoff/contents/config/main.xml 2>/dev/null | head
+          echo "### image tools"; command -v magick convert rsvg-convert 2>&1
+          '
