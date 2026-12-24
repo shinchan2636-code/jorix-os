@@ -1,0 +1,95 @@
+---
+name: Release gate
+
+# Every build on main goes to the "testing" tag. This workflow installs the version people
+# have now ("latest"), updates it to the new build in a virtual machine, checks that it
+# works, checks that rolling back works, and only then moves "latest" to the new build.
+# If anything fails, "latest" does not move and installed PCs keep the version they have.
+
+on:
+  workflow_run:
+    workflows: ["Build container image"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release-gate
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/shinchan2636-code/jorix-os
+
+jobs:
+  candidate:
+    name: Pick and verify the candidate
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-24.04
+    permissions:
+      packages: read
+    outputs:
+      ref: ${{ steps.pick.outputs.ref }}
+      needed: ${{ steps.pick.outputs.needed }}
+    steps:
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.5'
+      - name: Compare testing with latest
+        id: pick
+        run: |
+          set -euo pipefail
+          new=$(skopeo inspect --no-tags --format '{{.Digest}}' "docker://$IMAGE:testing")
+          cur=$(skopeo inspect --no-tags --format '{{.Digest}}' "docker://$IMAGE:latest")
+          echo "testing: $new"
+          echo "latest:  $cur"
+          cosign verify --new-bundle-format=false \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity "https://github.com/$GITHUB_REPOSITORY/.github/workflows/build.yml@refs/heads/main" \
+            "$IMAGE@$new" > /dev/null
+          echo "signature verified: built by this repository's main branch"
+          echo "ref=$IMAGE@$new" >> "$GITHUB_OUTPUT"
+          if [ "$new" = "$cur" ]; then echo "needed=false"; else echo "needed=true"; fi >> "$GITHUB_OUTPUT"
+
+  disk:
+    name: Install the current version
+    needs: candidate
+    if: needs.candidate.outputs.needed == 'true'
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
+    uses: ./.github/workflows/build-disk.yml
+    with:
+      platform: amd64
+
+  test:
+    name: Update it and test
+    needs: [candidate, disk]
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/test-installed.yml
+    with:
+      run_id: ${{ github.run_id }}
+      candidate: ${{ needs.candidate.outputs.ref }}
+
+  promote:
+    name: Release to everyone
+    needs: [candidate, test]
+    runs-on: ubuntu-24.04
+    permissions:
+      packages: write
+    steps:
+      - name: Move latest to the tested build
+        env:
+          REF: ${{ needs.candidate.outputs.ref }}
+          TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          echo "$TOKEN" | skopeo login ghcr.io -u "$ACTOR" --password-stdin
+          skopeo copy --all --preserve-digests "docker://$REF" "docker://$IMAGE:latest"
+          now=$(skopeo inspect --no-tags --format '{{.Digest}}' "docker://$IMAGE:latest")
+          test "$IMAGE@$now" = "$REF"
+          echo "latest is now $now"

@@ -17,6 +17,23 @@ on:
         required: false
         default: false
         type: boolean
+      candidate:
+        description: "Image to update to and test, e.g. ghcr.io/shinchan2636-code/jorix-os:testing"
+        required: false
+        default: ""
+        type: string
+  workflow_call:
+    inputs:
+      run_id:
+        required: true
+        type: string
+      android:
+        required: false
+        default: false
+        type: boolean
+      candidate:
+        required: true
+        type: string
 
 jobs:
   test:
@@ -63,10 +80,12 @@ jobs:
       - name: Boot and run the tests
         env:
           ANDROID: ${{ inputs.android }}
+          CANDIDATE: ${{ inputs.candidate }}
         run: |
           set -euxo pipefail
           EXTRA=()
           if [ "$ANDROID" = "true" ]; then EXTRA=(-smbios "type=11,value=io.systemd.credential:jorix.test-android=1"); fi
+          if [ -n "$CANDIDATE" ]; then EXTRA+=(-smbios "type=11,value=io.systemd.credential:jorix.test-candidate=$CANDIDATE"); fi
           # The test runs in the same SELinux context as an administrator's shell. As a plain
           # service (initrc_t), confined tools such as Waydroid were blocked in ways a user never sees.
           UNIT=$(printf '%s\n' '[Unit]' 'Description=Jorix OS installed-system test' \
@@ -110,6 +129,8 @@ jobs:
 
       - name: Results
         if: always()
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
         run: |
           echo "===== TEST RESULTS ====="
           grep -a 'JORIX-TEST' serial.log || echo "no test output on the serial port"
@@ -119,7 +140,12 @@ jobs:
           if [ -f login.ppm ]; then convert login.ppm -resize 1000x -quality 55 jpg:- | base64 -w 0; echo; fi
           echo "===== END ====="
           grep -aq 'JORIX-TEST: DONE' serial.log
-          ! grep -aq 'JORIX-TEST: FAIL' serial.log
+          if grep -aq 'JORIX-TEST: FAIL' serial.log; then exit 1; fi
+          # With a candidate, a skipped update must not count as a pass.
+          if [ -n "$CANDIDATE" ]; then
+            grep -aq 'JORIX-TEST: PASS booted-into-update' serial.log
+            grep -aq 'JORIX-TEST: PASS rolled-back' serial.log
+          fi
 
       - name: Upload serial log
         if: always()
