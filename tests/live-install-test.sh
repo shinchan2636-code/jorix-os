@@ -34,8 +34,16 @@ cp /tmp/test.ks /usr/share/anaconda/interactive-defaults.ks
 # setting for which command to start; PKEXEC_UID is what the desktop icon passes it.
 # In live mode it always waits at its summary for a person to confirm with "b" (begin).
 export PKEXEC_UID=$(id -u liveuser) LIVECMD="anaconda --liveinst --text"
-while sleep 60; do echo b; done | timeout 2700 liveinst > /tmp/anaconda-out.log 2>&1
+# Every 2 minutes report where it is, so a hang can be understood from the log.
+( while sleep 120; do
+    tail -n 6 /tmp/anaconda-out.log | tr -d '\r' | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -v '^ *$' | info progress
+    tail -n 2 /tmp/anaconda.log | info anaconda-log
+    p "INFO disk-used $(lsblk -rno NAME,FSTYPE /dev/vda | tr '\n' ';') $(df -h --output=used /mnt/sysimage 2>/dev/null | tail -1)"
+    ps -eo etimes,args --sort=-etimes | grep -E 'yad|bootc|rsync|skopeo|mokutil|grub|efibootmgr' | grep -v grep | tail -n 3 | info running
+  done ) & reporter=$!
+while sleep 60; do echo b; done | timeout -k 20 1800 liveinst > /tmp/anaconda-out.log 2>&1
 rc=${PIPESTATUS[1]}
+kill $reporter
 tail -n 25 /tmp/anaconda-out.log | tr -d '\r' | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | info installer
 udevadm settle; partprobe /dev/vda 2>/dev/null; sleep 3
 # The exit code is not enough: it is also 0 when the installer quits without installing.

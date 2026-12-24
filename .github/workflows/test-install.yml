@@ -48,7 +48,7 @@ jobs:
       - name: Install to a blank disk
         run: |
           qemu-img create -f qcow2 disk.qcow2 80G
-          ISO=iso/jorix-os-live.iso MEM=11G GUEST_SCRIPT=tests/live-install-test.sh SERIAL=live.log MINUTES=70 bash tests/run-vm.sh
+          ISO=iso/jorix-os-live.iso MEM=11G GUEST_SCRIPT=tests/live-install-test.sh SERIAL=live.log MINUTES=45 bash tests/run-vm.sh
           grep -aq 'PASS install-to-disk' live.log
 
       - name: Boot the installed system
