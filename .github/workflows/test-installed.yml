@@ -12,6 +12,11 @@ on:
         description: "Run ID of the 'Build disk images' run whose qcow2 to test"
         required: true
         type: string
+      android:
+        description: "Also try Android (Waydroid) initialisation instead of the update test"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   test:
@@ -56,8 +61,12 @@ jobs:
           qemu-img info disk.qcow2
 
       - name: Boot and run the tests
+        env:
+          ANDROID: ${{ inputs.android }}
         run: |
           set -euxo pipefail
+          EXTRA=()
+          if [ "$ANDROID" = "true" ]; then EXTRA=(-smbios "type=11,value=io.systemd.credential:jorix.test-android=1"); fi
           UNIT=$(printf '%s\n' '[Unit]' 'Description=Jorix OS installed-system test' \
             'After=network-online.target graphical.target' 'Wants=network-online.target' \
             '[Service]' 'Type=oneshot' 'TimeoutStartSec=infinity' \
@@ -77,6 +86,7 @@ jobs:
             -smbios "type=11,value=io.systemd.credential.binary:systemd.extra-unit.jorix-test.service=$UNIT" \
             -smbios "type=11,value=io.systemd.credential.binary:systemd.unit-dropin.graphical.target=$DROPIN" \
             -smbios "type=11,value=io.systemd.credential.binary:jorix.test-script=$SCRIPT" \
+            "${EXTRA[@]}" \
             -daemonize -pidfile "$PWD/qemu.pid"
           # Wait until the VM powers itself off (test finished) or 60 minutes pass.
           for i in $(seq 1 360); do
