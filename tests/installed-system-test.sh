@@ -39,8 +39,14 @@ bootc status 2>&1 | info bootc
 # Optional Android (Waydroid) probe, switched on by the workflow's "android" input.
 if [ -e /run/credentials/@system/jorix.test-android ]; then
   p "INFO android binder $(grep -c binder /proc/filesystems) filesystems, modules: $(lsmod | grep -c -i binder)"
-  if timeout 1500 waydroid init > /var/lib/jorix-test/waydroid-init.log 2>&1; then p "PASS android-init"; else p "FAIL android-init"; fi
-  tail -n 10 /var/lib/jorix-test/waydroid-init.log | info android-init
+  for u in https://ota.waydro.id/system/lineage/waydroid_x86_64/VANILLA.json https://sourceforge.net/projects/waydroid/; do
+    p "INFO android-net $u http $(curl -s -o /dev/null -m 30 -w '%{http_code}' -L "$u" || true)"
+  done
+  PYTHONUNBUFFERED=1 timeout 900 waydroid init > /var/lib/jorix-test/waydroid-init.log 2>&1
+  rc=$?
+  if [ "$rc" = 0 ]; then p "PASS android-init"; else p "FAIL android-init (exit $rc; 124 means it ran out of time)"; fi
+  tail -n 15 /var/lib/jorix-test/waydroid-init.log | cut -c1-220 | info android-init
+  tail -n 15 /var/lib/waydroid/waydroid.log 2>/dev/null | cut -c1-220 | info android-log
   du -sh /var/lib/waydroid 2>/dev/null | info android-size
   systemctl start waydroid-container.service 2>&1 | info android-start
   sleep 15
