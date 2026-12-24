@@ -9,13 +9,13 @@ jobs:
     steps:
       - run: |
           sudo podman run --rm ghcr.io/shinchan2636-code/jorix-os:latest bash -c '
-          echo "### desktop"; cat /usr/share/applications/io.github.ublue_os.yafti_gtk.desktop | grep -v "^Name\[\|^Comment\[\|^Keywords\["
-          echo "### rpm"; rpm -qa | grep -i -E "yafti|kdialog|yad|zenity|pyqt|python3-gobject|webapp|wine|winboat|bottles" | sort
-          echo "### files"; rpm -ql $(rpm -qa | grep -i yafti | head -1) 2>/dev/null | head -40
-          echo "### find"; find / -xdev \( -iname "*yafti*" -o -iname "*portal*.yml" -o -iname "*portal*.yaml" \) -not -path "/proc/*" -not -path "/sys/*" 2>/dev/null | head -40
-          echo "### cfg"; for f in $(find /usr/share /etc -xdev \( -iname "yafti*.yml" -o -iname "yafti*.yaml" -o -path "*yafti*" -name "*.yml" \) 2>/dev/null | head -3); do echo "--- $f"; wc -l "$f"; head -150 "$f"; done
-          echo "### skel autostart in base"; ls -la /etc/skel/.config/autostart 2>&1
-          echo "### mime exe"; grep -rn "x-ms-dos-executable\|x-msdownload\|x-msi" /usr/share/applications/mimeinfo.cache /usr/share/applications/*.desktop 2>/dev/null | head -10
-          echo "### tools"; for c in kdialog yad zenity python3 konsole ptyxis wine bottles-cli flatpak ujust; do printf "%s=%s\n" $c "$(command -v $c)"; done
-          echo "### flatpaks preinstall list"; ls /usr/share/ublue-os 2>/dev/null | head -40
+          wc -l /usr/bin/yafti_gtk.py
+          echo "### autostart"; grep -n -i "autostart\|startup" /usr/bin/yafti_gtk.py | head -40
+          echo "### keys"; grep -n -o "\.get(\"[a-z_]*\"" /usr/bin/yafti_gtk.py | sort -t: -k2 -u | head -60
+          echo "### hidden"; grep -n -i -B2 -A6 "hidden" /usr/bin/yafti_gtk.py | head -60
+          echo "### run"; grep -n -i "konsole\|ptyxis\|terminal\|subprocess\|Vte" /usr/bin/yafti_gtk.py | head -40
+          echo "### argv"; grep -n "sys.argv\|argparse\|application_id\|set_title\|set_icon\|icon_name" /usr/bin/yafti_gtk.py | head -30
+          echo "### bazaar"; grep -n "id: \"bazaar\"" -A5 /usr/share/yafti/yafti.yml | cut -c1-600
+          echo "### update"; grep -n -i "id: \"update\|ujust update" /usr/share/yafti/yafti.yml | head
+          echo "### webapp"; ls /usr/share/applications | grep -i -E "webapp|steam|lutris|bazaar|waydroid" 
           '
