@@ -42,8 +42,11 @@ if [ -e /run/credentials/@system/jorix.test-android ]; then
   for u in https://ota.waydro.id/system/lineage/waydroid_x86_64/VANILLA.json https://sourceforge.net/projects/waydroid/; do
     p "INFO android-net $u http $(curl -s -o /dev/null -m 30 -w '%{http_code}' -L "$u" || true)"
   done
-  PYTHONUNBUFFERED=1 timeout 900 waydroid init > /var/lib/jorix-test/waydroid-init.log 2>&1
+  # Same steps as Bazzite's own `ujust configure-waydroid init`: explicit image sources, then relabel.
+  systemctl enable waydroid-container.service 2>&1 | info android-enable
+  PYTHONUNBUFFERED=1 timeout 1500 waydroid init -c 'https://ota.waydro.id/system' -v 'https://ota.waydro.id/vendor' > /var/lib/jorix-test/waydroid-init.log 2>&1
   rc=$?
+  restorecon -R /var/lib/waydroid 2>&1 | tail -n 2 | info android-restorecon
   if [ "$rc" = 0 ]; then p "PASS android-init"; else p "FAIL android-init (exit $rc; 124 means it ran out of time)"; fi
   tail -n 15 /var/lib/jorix-test/waydroid-init.log | cut -c1-220 | info android-init
   tail -n 15 /var/lib/waydroid/waydroid.log 2>/dev/null | cut -c1-220 | info android-log
