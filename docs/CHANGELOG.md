@@ -30,8 +30,10 @@
 
 - Live ISO build failed again (run 51465380094): the Titanoboa example is out of date against current Bazzite (it disables services that no longer exist). Changed approach instead of patching line by line: `installer/` is now Bazzite's own maintained installer (ublue-os/bazzite `installer/`, commit 7f9bea0), with the image taken from a build argument and the ISO label renamed.
 
+- Live ISO built (run 51466533604): artifact `jorix-os-live-iso`, 8.07 GB, kept for 7 days.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
-- Installer ISO not built yet.
+- ISO not yet downloaded or booted in a virtual machine.
 - Signing changed to keyless (Sigstore, using the workflow's GitHub identity), so no private key or repository secret is needed. Not proven until the first published build passes.
 - Nothing has been published or booted yet.

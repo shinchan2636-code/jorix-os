@@ -21,7 +21,8 @@ Sorted by MoSCoW. Tick only when there is evidence.
 ## Phase 2: installer and VM test
 
 ### Must
-- [ ] Live ISO built by the "Build live ISO" workflow (Titanoboa)
+- [x] Live ISO built by the "Build live ISO" workflow (Titanoboa). Evidence: run 51466533604, artifact `jorix-os-live-iso`, 8.07 GB
+- [x] qcow2 VM disk image built. Evidence: run 51461972236
 - [ ] ISO downloaded to `B:\JorixOS\iso`
 - [ ] Virtual machine boots and installs from the ISO
 - [ ] "About" screen shows Jorix OS
