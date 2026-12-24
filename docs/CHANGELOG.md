@@ -34,8 +34,12 @@
 
 - Added `.github/workflows/test-iso.yml`: boots the live ISO in a QEMU/KVM virtual machine on GitHub and saves a screenshot every minute. Reason: the owner's PC runs Windows 10 Home with no virtual machine software installed.
 
+- Boot test passed (run 51527399120): the ISO boots under UEFI to the KDE live desktop with the "Install to Hard Drive" icon. First two test runs failed on my own script (relative screenshot path under a daemonized QEMU), then fixed.
+- Finding: the live desktop opens "Bazzite Portal" and shows Bazzite announcements. Branding work (phase 3) must cover the portal, announcements and the installer.
+- ISO downloaded to `B:\JorixOS\iso\jorix-os-live.iso` (8,069,836,800 bytes); SHA-256 verified against the build.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
-- ISO not yet downloaded or booted in a virtual machine.
+- Install to disk not tested; only the live boot is proven.
 - Signing changed to keyless (Sigstore, using the workflow's GitHub identity), so no private key or repository secret is needed. Not proven until the first published build passes.
 - Nothing has been published or booted yet.
