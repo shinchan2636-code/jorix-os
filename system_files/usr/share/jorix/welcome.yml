@@ -1,0 +1,78 @@
+# Jorix Welcome: the first-run screen. Shown by /usr/bin/jorix-welcome, which uses the same
+# program as the Bazzite Portal (yafti) with this file instead of Bazzite's.
+title: Jorix Welcome
+screens:
+  - title: "Welcome"
+    description: "Get to know Jorix OS"
+    actions:
+      - id: "jorix-what-runs"
+        title: "See what Jorix OS can run"
+        description: "Linux apps, Windows games and Android apps work today. Read the honest list of what works and what does not."
+        default: false
+        script: "xdg-open https://github.com/shinchan2636-code/jorix-os#what-runs-on-it"
+      - id: "jorix-store"
+        title: "Open the software store"
+        description: "Install apps such as browsers, office suites, chat and media players with one click."
+        default: false
+        script: "nohup setsid gtk4-launch io.github.kolunmi.Bazaar >&/dev/null"
+      - id: "jorix-help"
+        title: "Ask for help or report a problem"
+        description: "Opens the Jorix OS support page in your browser."
+        default: false
+        script: "xdg-open https://github.com/shinchan2636-code/jorix-os/issues"
+  - title: "Android apps"
+    description: "Run Android apps on your desktop"
+    actions:
+      - id: "jorix-android"
+        title: "Set up Android apps"
+        description: "Downloads Android (about 1 GB) and prepares it. Needs an internet connection and your password. Do this once, then use Open Android."
+        default: false
+        options:
+          - id: "init"
+            label: "Set up Android (first time)"
+            script: 'ujust configure-waydroid init; status=$?; echo; echo "Press Enter to close..."; read -r _; exit $status'
+          - id: "configure"
+            label: "Add extras (app stores, compatibility layers)"
+            script: "ujust configure-waydroid configure"
+          - id: "gpu"
+            label: "Choose the graphics card for Android"
+            script: "ujust configure-waydroid gpu"
+          - id: "reset"
+            label: "Remove Android and start again"
+            script: 'ujust configure-waydroid reset; status=$?; echo; echo "Press Enter to close..."; read -r _; exit $status'
+      - id: "jorix-android-open"
+        title: "Open Android"
+        description: "Starts Android in a window. Set it up first."
+        default: false
+        script: "nohup setsid waydroid show-full-ui >&/dev/null"
+  - title: "Windows apps and games"
+    description: "Games work now. Windows business apps are planned"
+    actions:
+      - id: "jorix-steam"
+        title: "Play Windows games with Steam"
+        description: "Most Windows games on Steam run through Proton. Some games with anti-cheat do not."
+        default: false
+        script: "nohup setsid steam >&/dev/null"
+      - id: "jorix-lutris"
+        title: "Other game stores with Lutris"
+        description: "Epic Games, GOG, Battle.net and more."
+        default: false
+        script: "nohup setsid gtk-launch net.lutris.Lutris >&/dev/null"
+      - id: "jorix-webapps"
+        title: "Turn a website into an app"
+        description: "Good for Microsoft 365, Teams, Outlook and other web versions of Windows programs. Each one gets its own icon in the menu."
+        default: false
+        script: "nohup setsid webapp-manager >&/dev/null"
+  - title: "More tools"
+    description: "Updates and advanced settings"
+    actions:
+      - id: "jorix-update"
+        title: "Update Jorix OS"
+        description: "Downloads the newest version. The old version is kept, so you can go back if something breaks."
+        default: false
+        script: 'ujust update; status=$?; echo; echo "Press Enter to close..."; read -r _; exit $status'
+      - id: "jorix-advanced"
+        title: "Advanced tools"
+        description: "Opens the Bazzite Portal, which Jorix OS is built on: extra apps, hardware tweaks and troubleshooting."
+        default: false
+        script: "nohup setsid yafti_gtk.py /usr/share/yafti/yafti.yml >&/dev/null"

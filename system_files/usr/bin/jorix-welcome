@@ -1,0 +1,2 @@
+#!/usr/bin/bash
+exec /usr/libexec/jorix-welcome.py /usr/share/jorix/welcome.yml "$@"

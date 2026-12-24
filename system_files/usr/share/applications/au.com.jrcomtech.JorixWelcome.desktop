@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Jorix Welcome
+Comment=Set up Jorix OS: apps, Android, Windows games and updates
+Exec=jorix-welcome
+Icon=au.com.jrcomtech.JorixWelcome
+Terminal=false
+Type=Application
+Categories=System;Settings;
+Keywords=jorix;welcome;setup;android;windows;

@@ -56,3 +56,24 @@ rm -f /etc/skel/.config/autostart/bazzite-portal.desktop /etc/xdg/autostart/bazz
 
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || :
 rm -f /etc/.gitkeep /usr/.gitkeep
+
+### Jorix Welcome (first-run screen)
+# Reuses Bazzite's portal program with our own screens (system_files/usr/share/jorix/welcome.yml).
+# The program is copied and three things are renamed so it does not clash with the Bazzite
+# Portal: the app ID, the autostart file its "Launch at startup" switch manages, and what
+# that file starts. The original /usr/bin/yafti_gtk.py is left untouched.
+sed -e 's|io\.github\.ublue_os\.yafti_gtk|au.com.jrcomtech.JorixWelcome|g' \
+    -e "s|'bazzite-portal\.desktop'|'jorix-welcome.desktop'|" \
+    -e 's|^Exec=yafti_gtk\.py /usr/share/yafti/yafti\.yml|Exec=jorix-welcome|' \
+    -e 's|^Name=Bazzite Portal|Name=Jorix Welcome|' \
+    -e 's|^Comment=Helps you setup Bazzite|Comment=Set up Jorix OS|' \
+    /usr/bin/yafti_gtk.py > /usr/libexec/jorix-welcome.py
+chmod 755 /usr/libexec/jorix-welcome.py
+# self-checks: fail the build if upstream changed and a rename no longer applies
+grep -q "'jorix-welcome.desktop'" /usr/libexec/jorix-welcome.py
+grep -q '^Exec=jorix-welcome' /usr/libexec/jorix-welcome.py
+grep -q 'au.com.jrcomtech.JorixWelcome' /usr/libexec/jorix-welcome.py
+! grep -q 'bazzite-portal.desktop' /usr/libexec/jorix-welcome.py
+python3 -m py_compile /usr/libexec/jorix-welcome.py
+python3 -c "import yaml; yaml.safe_load(open('/usr/share/jorix/welcome.yml'))"
+gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || :
