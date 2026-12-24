@@ -32,11 +32,15 @@ KS
 cp /tmp/test.ks /usr/share/anaconda/interactive-defaults.ks
 # Go through the installer's own launcher, which joins the live user's session. LIVECMD is its
 # setting for which command to start; PKEXEC_UID is what the desktop icon passes it.
-PKEXEC_UID=$(id -u liveuser) LIVECMD="anaconda --liveinst --text --noninteractive" \
-  timeout 2700 liveinst > /tmp/anaconda-out.log 2>&1 </dev/null
-rc=$?
+# In live mode it always waits at its summary for a person to confirm with "b" (begin).
+export PKEXEC_UID=$(id -u liveuser) LIVECMD="anaconda --liveinst --text"
+while sleep 60; do echo b; done | timeout 2700 liveinst > /tmp/anaconda-out.log 2>&1
+rc=${PIPESTATUS[1]}
 tail -n 25 /tmp/anaconda-out.log | tr -d '\r' | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | info installer
-if [ "$rc" = 0 ]; then p "PASS install-to-disk"; else p "FAIL install-to-disk (exit $rc)"; grep -a -i "error\|traceback" /tmp/anaconda.log | tail -n 12 | info anaconda; fi
+udevadm settle; partprobe /dev/vda 2>/dev/null; sleep 3
+# The exit code is not enough: it is also 0 when the installer quits without installing.
+if [ "$rc" = 0 ] && [ "$(lsblk -rno FSTYPE /dev/vda | grep -c -E 'vfat|ext4|btrfs')" -ge 3 ]; then p "PASS install-to-disk"; else p "FAIL install-to-disk (exit $rc)"; grep -a -i "error\|traceback" /tmp/anaconda.log | tail -n 12 | info anaconda; fi
 lsblk -o NAME,SIZE,FSTYPE,LABEL /dev/vda | info disk
+efibootmgr 2>/dev/null | info boot-entry
 p "DONE"
 systemctl poweroff
