@@ -51,9 +51,26 @@ A free public operating system, under the Jorix OS name, that runs as many kinds
 - Shipping Windows or macOS inside the ISO
 - Any promise that every app works
 
-## Phases
+## Order of work (approved by the owner, 24 December 2026)
 
-1. Repository, name, first image build
-2. Installer ISO, boot test in a virtual machine
-3. Windows and Android layers, welcome screen, full branding
-4. Security review, documents, public release page
+1. **Core OS stability.** Verify booting, drivers, networking, updates and recovery.
+2. **Branding.** Jorix OS logo, colours, boot splash, login screen, desktop theme.
+3. **Android first-boot setup.** Waydroid, Android initialisation, app installation.
+4. **Windows compatibility.** Integrate WinBoat; evaluate alongside Wine and virtual machines. Not every Windows app will work.
+5. **Signature policy.** Application signing, package verification, trusted software policy. Basic verification is not left to the end.
+6. **Universal installer.** "Jorix Connect" to manage supported Linux, Windows and Android installers.
+7. **Testing and optimisation.** Performance, security, compatibility, recovery.
+
+### Working rules (from the owner)
+
+- Do not rebuild or replace working components unnecessarily.
+- Preserve existing functionality and configuration.
+- Back up before significant changes (a `backup/...` branch on GitHub before each stage).
+- Implement and test in stages.
+- Keep clear documentation.
+- Report compatibility limits honestly.
+- Prioritise security, stability and long-term maintainability.
+
+### Brand
+
+Logo and palette supplied by the owner (`branding/source/jorix-os-brand-board.png`): Navy `#0B1F4D`, Blue `#0077FF`, Cyan `#00D4FF`, Red `#E53935`, Gold `#FFC107`, Light `#F3F6FB`. Tagline: "An Operating System by JrComTech".
