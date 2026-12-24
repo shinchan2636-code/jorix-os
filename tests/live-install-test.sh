@@ -30,8 +30,10 @@ KS
 } > /tmp/test.ks
 # In live mode the installer reads only its own settings file, so the answers go there.
 cp /tmp/test.ks /usr/share/anaconda/interactive-defaults.ks
-# PKEXEC_UID is how the installer finds the live user; the desktop icon sets it the same way.
-PKEXEC_UID=$(id -u liveuser) timeout 2700 dbus-run-session -- anaconda --liveinst --text --noninteractive > /tmp/anaconda-out.log 2>&1 </dev/null
+# Go through the installer's own launcher, which joins the live user's session. LIVECMD is its
+# setting for which command to start; PKEXEC_UID is what the desktop icon passes it.
+PKEXEC_UID=$(id -u liveuser) LIVECMD="anaconda --liveinst --text --noninteractive" \
+  timeout 2700 liveinst > /tmp/anaconda-out.log 2>&1 </dev/null
 rc=$?
 tail -n 25 /tmp/anaconda-out.log | tr -d '\r' | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | info installer
 if [ "$rc" = 0 ]; then p "PASS install-to-disk"; else p "FAIL install-to-disk (exit $rc)"; grep -a -i "error\|traceback" /tmp/anaconda.log | tail -n 12 | info anaconda; fi
