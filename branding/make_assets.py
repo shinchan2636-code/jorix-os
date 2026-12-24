@@ -78,6 +78,17 @@ for name in ("places/distributor-logo", "places/distributor-logo-white", "places
 save(square(app, 256), "icons", "hicolor", "256x256", "apps", "jorix-os.png")
 save(square(app, 256), "icons", "hicolor", "256x256", "apps", "au.com.jrcomtech.JorixWelcome.png")
 
+# Live installer: window logo and icon
+INST = os.path.join(ROOT, "installer/system_files/overrides/usr/share")
+word = cut_background(board.crop((50, 60, 815, 665)), tol=30)      # mark above "JORIX OS"
+badge = Image.new("RGBA", (word.width * 3, word.height), (0, 0, 0, 0))
+badge.paste(word, (0, 0), word)                                     # the badge box is wide, logo sits left
+badge.resize((900, round(900 * badge.height / badge.width)), Image.LANCZOS).save(
+    os.path.join(INST, "cockpit/branding/fedora/logo.png"))
+icon = square(app, 128)
+for d in ("scalable", "48x48"):
+    svg_wrap(icon, os.path.relpath(INST, SYS), "icons", "hicolor", d, "apps", "org.fedoraproject.AnacondaInstaller.svg")
+
 # Wallpaper in the brand colours, drawn at quarter size then enlarged.
 W, H = 960, 540
 y, x = np.mgrid[0:H, 0:W].astype(np.float32)

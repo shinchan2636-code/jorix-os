@@ -1,0 +1,37 @@
+#!/bin/bash
+# Runs INSIDE the live ISO: installs Jorix OS to the blank test disk without anyone clicking,
+# using the installer's own settings file plus answers for the questions a person would get.
+p() { echo "JORIX-TEST: $*" >/dev/ttyS0; }
+info() { while IFS= read -r line; do p "INFO $1 $(cut -c1-220 <<<"$line")"; done; }
+exec >/tmp/jorix-live.log 2>&1
+p "LIVE $(. /usr/lib/os-release; echo "$PRETTY_NAME")"
+sleep 60
+p "SCREENSHOT live-desktop"
+sleep 8
+runuser -u liveuser -- env XDG_RUNTIME_DIR=/run/user/$(id -u liveuser) systemd-run --user --quiet gtk-launch liveinst 2>&1 | info open-installer
+sleep 60
+p "SCREENSHOT installer"
+sleep 8
+pkill -f anaconda; pkill firefox; sleep 10
+rm -f /run/anaconda.pid /var/run/anaconda.pid
+{
+  # without the error pop-up, which would wait for a click for ever
+  sed '/^%onerror/,/^%end/d' /usr/share/anaconda/interactive-defaults.ks
+  cat <<'KS'
+lang en_AU.UTF-8
+keyboard us
+timezone Australia/Melbourne --utc
+zerombr
+clearpart --all --initlabel --drives=vda
+autopart --type=btrfs
+rootpw --lock
+user --name=owner --groups=wheel --password=test --plaintext
+KS
+} > /tmp/test.ks
+timeout 2700 anaconda --liveinst --text --noninteractive --kickstart=/tmp/test.ks > /tmp/anaconda-out.log 2>&1 </dev/null
+rc=$?
+tail -n 25 /tmp/anaconda-out.log | tr -d '\r' | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | info installer
+if [ "$rc" = 0 ]; then p "PASS install-to-disk"; else p "FAIL install-to-disk (exit $rc)"; grep -a -i "error\|traceback" /tmp/anaconda.log | tail -n 12 | info anaconda; fi
+lsblk -o NAME,SIZE,FSTYPE,LABEL /dev/vda | info disk
+p "DONE"
+systemctl poweroff

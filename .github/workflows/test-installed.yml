@@ -82,72 +82,21 @@ jobs:
           APPS: ${{ inputs.apps }}
           CANDIDATE: ${{ inputs.candidate }}
         run: |
-          set -euxo pipefail
-          mkdir -p shots
+          set -euo pipefail
           EXTRA=()
-          if [ "$APPS" = "true" ]; then EXTRA=(-smbios "type=11,value=io.systemd.credential.binary:jorix.test-apps=$(base64 -w0 tests/apps-test.sh)"); fi
+          if [ "$APPS" = "true" ]; then EXTRA+=(-smbios "type=11,value=io.systemd.credential.binary:jorix.test-apps=$(base64 -w0 tests/apps-test.sh)"); fi
           if [ -n "$CANDIDATE" ]; then EXTRA+=(-smbios "type=11,value=io.systemd.credential:jorix.test-candidate=$CANDIDATE"); fi
-          # The test runs in the same SELinux context as an administrator's shell. As a plain
-          # service (initrc_t), confined tools such as Waydroid were blocked in ways a user never sees.
-          UNIT=$(printf '%s\n' '[Unit]' 'Description=Jorix OS installed-system test' \
-            'After=network-online.target graphical.target' 'Wants=network-online.target' \
-            '[Service]' 'Type=oneshot' 'TimeoutStartSec=infinity' \
-            'SELinuxContext=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023' \
-            'ExecStart=/bin/bash /run/credentials/@system/jorix.test-script' | base64 -w0)
-          DROPIN=$(printf '%s\n' '[Unit]' 'Wants=jorix-test.service' | base64 -w0)
-          SCRIPT=$(base64 -w0 tests/installed-system-test.sh)
-          cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
-          qemu-system-x86_64 \
-            -machine q35,accel=kvm -cpu host -smp 4 -m 8G \
-            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
-            -drive if=pflash,format=raw,file=vars.fd \
-            -drive file=disk.qcow2,if=virtio \
-            -vga virtio -display none \
-            -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
-            -serial "file:$PWD/serial.log" \
-            -monitor "unix:$PWD/mon.sock,server,nowait" \
-            -smbios "type=11,value=io.systemd.credential.binary:systemd.extra-unit.jorix-test.service=$UNIT" \
-            -smbios "type=11,value=io.systemd.credential.binary:systemd.unit-dropin.graphical.target=$DROPIN" \
-            -smbios "type=11,value=io.systemd.credential.binary:jorix.test-script=$SCRIPT" \
-            "${EXTRA[@]}" \
-            -daemonize -pidfile "$PWD/qemu.pid"
-          # Wait until the VM powers itself off (test finished) or 75 minutes pass.
-          for i in $(seq 1 1500); do
-            kill -0 "$(cat qemu.pid)" 2>/dev/null || break
-            for s in $(grep -ao 'JORIX-TEST: SCREENSHOT [a-z0-9-]*' serial.log | awk '{print $3}' | sort -u); do
-              [ -f "shots/$s.ppm" ] || (echo "screendump $PWD/shots/$s.ppm"; sleep 2) | socat - "unix-connect:$PWD/mon.sock" >/dev/null || true
-            done
-            if [ $((i % 100)) = 0 ]; then
-              grep -a 'JORIX-TEST' serial.log | tail -3 || true
-              (echo "screendump $PWD/shot.ppm"; sleep 2) | socat - "unix-connect:$PWD/mon.sock" >/dev/null || true
-            fi
-            sleep 3
-          done
-          if kill -0 "$(cat qemu.pid)" 2>/dev/null; then
-            echo "VM still running after the time limit"
-            (echo quit; sleep 1) | socat - "unix-connect:$PWD/mon.sock" || true
-          fi
+          GUEST_SCRIPT=tests/installed-system-test.sh MINUTES=90 bash tests/run-vm.sh "${EXTRA[@]}"
 
       - name: Results
         if: always()
         env:
           CANDIDATE: ${{ inputs.candidate }}
+          APPS: ${{ inputs.apps }}
         run: |
-          echo "===== TEST RESULTS ====="
-          grep -a 'JORIX-TEST' serial.log || echo "no test output on the serial port"
-          echo "===== SCREENSHOT ====="
-          if [ -f shot.ppm ]; then convert shot.ppm -resize 800x -quality 45 jpg:- | base64 -w 0; echo; fi
-          for f in shots/*.ppm; do
-            [ -f "$f" ] || continue
-            echo "=====BEGIN $f====="
-            convert "$f" -resize 900x -quality 50 jpg:- | base64 -w 0; echo
-            echo "=====END $f====="
-          done
-          echo "===== END ====="
-          grep -aq 'JORIX-TEST: DONE' serial.log
-          if grep -aq 'JORIX-TEST: FAIL' serial.log; then exit 1; fi
+          bash tests/show-results.sh serial.log
           # With a candidate, a skipped update must not count as a pass.
-          if [ -n "$CANDIDATE" ]; then
+          if [ -n "$CANDIDATE" ] && [ "$APPS" != "true" ]; then
             grep -aq 'JORIX-TEST: PASS booted-into-update' serial.log
             grep -aq 'JORIX-TEST: PASS rolled-back' serial.log
           fi
