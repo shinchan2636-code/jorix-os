@@ -8,11 +8,11 @@ p "LIVE $(. /usr/lib/os-release; echo "$PRETTY_NAME")"
 sleep 60
 p "SCREENSHOT live-desktop"
 sleep 8
-runuser -u liveuser -- env XDG_RUNTIME_DIR=/run/user/$(id -u liveuser) systemd-run --user --quiet gtk-launch liveinst 2>&1 | info open-installer
-sleep 60
+systemd-run --user -M liveuser@ --collect --quiet -p KillMode=process liveinst 2>&1 | info open-installer
+sleep 90
 p "SCREENSHOT installer"
 sleep 8
-pkill -f anaconda; pkill firefox; sleep 10
+pkill -f liveinst; pkill -f anaconda; pkill -f firefox; sleep 15
 rm -f /run/anaconda.pid /var/run/anaconda.pid
 {
   # without the error pop-up, which would wait for a click for ever
@@ -28,7 +28,9 @@ rootpw --lock
 user --name=owner --groups=wheel --password=test --plaintext
 KS
 } > /tmp/test.ks
-timeout 2700 anaconda --liveinst --text --noninteractive --kickstart=/tmp/test.ks > /tmp/anaconda-out.log 2>&1 </dev/null
+# In live mode the installer reads only its own settings file, so the answers go there.
+cp /tmp/test.ks /usr/share/anaconda/interactive-defaults.ks
+timeout 2700 dbus-run-session -- anaconda --liveinst --text --noninteractive > /tmp/anaconda-out.log 2>&1 </dev/null
 rc=$?
 tail -n 25 /tmp/anaconda-out.log | tr -d '\r' | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | info installer
 if [ "$rc" = 0 ]; then p "PASS install-to-disk"; else p "FAIL install-to-disk (exit $rc)"; grep -a -i "error\|traceback" /tmp/anaconda.log | tail -n 12 | info anaconda; fi

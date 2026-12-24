@@ -41,16 +41,16 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] Update downloads, stages and boots. Evidence: same run, booted digest changed
 - [x] Recovery: previous version kept and rollback can be queued
 - [ ] Tested on real hardware (drivers, Wi-Fi, graphics, sound, suspend). A virtual machine cannot prove this
-- [ ] Rollback actually booted back into (only queued so far)
+- [x] Rollback actually booted back into. Evidence: run 51600768372
 
 ## Stage 3: Android first-boot setup
 
 ### Must
 - [x] Android images download and initialise on an installed Jorix OS. Evidence: run 51576214290 (LineageOS 20, 2.3 GB)
 - [x] Android container service starts
-- [ ] "Set up Android apps" button for the user (opt-in, because it downloads about 1 GB). Added in Jorix Welcome; clicking it is not yet tested
-- [ ] Android session starts on the desktop
-- [ ] An Android app installs and opens
+- [x] "Set up Android apps" button for the user (opt-in, because it downloads about 1 GB). Evidence: run 51622866581
+- [x] Android session starts on the desktop. Evidence: run 51622866581 screenshot (software drawing, because the test VM has no graphics card)
+- [x] An Android app (F-Droid) installs and opens. Evidence: same run
 
 ### Should
 - [ ] Android windows integrated with the desktop (multi-window)
@@ -61,8 +61,17 @@ Sorted by MoSCoW. Tick only when there is evidence.
 ### Must
 - [x] Jorix Welcome opens with Jorix screens. Evidence: run 51587256263 screenshot (live session)
 - [x] Jorix Welcome opens on an installed system's first login. Evidence: run 51594104965 screenshot
-- [ ] Every button in Jorix Welcome clicked and working
-- [ ] Windows-installer helper: opening a `.exe` offers the native app, web app, Wine or WinBoat
+- [x] The command behind the main Jorix Welcome buttons works (store, web apps, Lutris, Steam, WinBoat, open Windows program, Android set-up and open, advanced tools, links). Evidence: run 51622866581. Not run: Android extras, graphics card choice and reset
+- [x] Windows-installer helper: opening a `.exe` offers the Linux app, web app, Proton or WinBoat. Evidence: run 51622866581 screenshot
+- [x] A real Windows program installs, appears in the menu and opens (7-Zip through Proton). Evidence: same run
+- [ ] WinBoat: full Windows install and one business app (needs a real PC and a Windows licence)
+
+## Update safety
+
+### Must
+- [x] Updates reach users only after an automated update, first-login and rollback test. Evidence: release gate runs 51600768372 and 51613370356
+- [x] A failed check stops the release. Evidence: run 51603138706 did not move `latest`
+- [ ] Installed PCs reject updates not signed with the Jorix OS key (built; needs the owner to create the key)
 
 ## Phase 3: app layers and branding
 
@@ -73,7 +82,7 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] Bazzite Portal and announcement pop-ups no longer auto-start
 - [x] Live welcome dialog says Jorix OS. Evidence: run 51595707174 screenshot
 - [ ] Boot splash on the installed system (file replaced; initramfs not regenerated)
-- [ ] Login screen theme
+- [x] Login screen shows the Jorix OS wallpaper. Evidence: run 51611470655 screenshot
 - [ ] Installer (Anaconda) screens, Bazzite Portal app and `ujust` texts
 - [ ] Vector or high-resolution logo originals (current files are cropped from a 1536x1024 image)
 
