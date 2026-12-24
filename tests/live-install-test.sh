@@ -40,6 +40,9 @@ export PKEXEC_UID=$(id -u liveuser) LIVECMD="anaconda --liveinst --text"
     tail -n 2 /tmp/anaconda.log | info anaconda-log
     p "INFO disk-used $(lsblk -rno NAME,FSTYPE /dev/vda | tr '\n' ';') $(df -h --output=used /mnt/sysimage 2>/dev/null | tail -1)"
     ps -eo etimes,args --sort=-etimes | grep -E 'yad|bootc|rsync|skopeo|mokutil|grub|efibootmgr' | grep -v grep | tail -n 3 | info running
+    if pgrep -x yad >/dev/null; then   # information window: a person would click OK
+      p "INFO window $(pgrep -ax yad | tail -n 1)"; pkill -x yad
+    fi
   done ) & reporter=$!
 while sleep 60; do echo b; done | timeout -k 20 1800 liveinst > /tmp/anaconda-out.log 2>&1
 rc=${PIPESTATUS[1]}
