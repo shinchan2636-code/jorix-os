@@ -25,6 +25,9 @@ systemctl --failed --no-legend --plain | info failed-unit
 check graphical-target systemctl is-active --quiet graphical.target
 check display-manager systemctl is-active --quiet display-manager.service
 
+check welcome-installed test -x /usr/bin/jorix-welcome -a -s /usr/share/jorix/welcome.yml -a -x /usr/libexec/jorix-welcome.py
+check welcome-autostart test -s /etc/skel/.config/autostart/jorix-welcome.desktop
+
 ip -br addr | info net
 code=$(curl -s -o /dev/null -m 30 -w '%{http_code}' https://ghcr.io/v2/ || true)
 p "INFO registry http $code"

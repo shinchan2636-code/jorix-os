@@ -48,7 +48,7 @@ Sorted by MoSCoW. Tick only when there is evidence.
 ### Must
 - [x] Android images download and initialise on an installed Jorix OS. Evidence: run 51576214290 (LineageOS 20, 2.3 GB)
 - [x] Android container service starts
-- [ ] "Set up Android apps" button for the user (opt-in, because it downloads about 1 GB)
+- [ ] "Set up Android apps" button for the user (opt-in, because it downloads about 1 GB). Added in Jorix Welcome; clicking it is not yet tested
 - [ ] Android session starts on the desktop
 - [ ] An Android app installs and opens
 
