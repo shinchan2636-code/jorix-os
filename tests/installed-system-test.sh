@@ -44,9 +44,12 @@ if [ -e /run/credentials/@system/jorix.test-android ]; then
   done
   # Same steps as Bazzite's own `ujust configure-waydroid init`: explicit image sources, then relabel.
   systemctl enable waydroid-container.service 2>&1 | info android-enable
-  PYTHONUNBUFFERED=1 timeout 1500 waydroid init -c 'https://ota.waydro.id/system' -v 'https://ota.waydro.id/vendor' > /var/lib/jorix-test/waydroid-init.log 2>&1
+  p "INFO android-env selinux=$(getenforce 2>&1) context=$(id -Z 2>&1) version=$(waydroid --version 2>&1 | tail -n 1)"
+  PYTHONUNBUFFERED=1 timeout 1500 waydroid --details-to-stdout init -c 'https://ota.waydro.id/system' -v 'https://ota.waydro.id/vendor' > /var/lib/jorix-test/waydroid-init.log 2>&1
   rc=$?
   restorecon -R /var/lib/waydroid 2>&1 | tail -n 2 | info android-restorecon
+  ausearch -m avc -ts recent 2>/dev/null | grep -a denied | tail -n 6 | cut -c1-260 | info android-selinux-denial
+  ls -laZ /var/lib/waydroid 2>&1 | head -n 6 | info android-dir
   if [ "$rc" = 0 ]; then p "PASS android-init"; else p "FAIL android-init (exit $rc; 124 means it ran out of time)"; fi
   tail -n 15 /var/lib/jorix-test/waydroid-init.log | cut -c1-220 | info android-init
   tail -n 15 /var/lib/waydroid/waydroid.log 2>/dev/null | cut -c1-220 | info android-log
