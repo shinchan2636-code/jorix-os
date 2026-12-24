@@ -73,12 +73,13 @@ jobs:
           for i in $(seq 1 "$MINUTES"); do
             sleep 60
             kill -0 "$(cat qemu.pid)"   # fail if the VM died
-            echo "screendump shots/minute-$(printf %02d "$i").ppm" | socat - unix-connect:mon.sock >/dev/null
-            sleep 2
-            convert "shots/minute-$(printf %02d "$i").ppm" "shots/minute-$(printf %02d "$i").png"
-            rm "shots/minute-$(printf %02d "$i").ppm"
+            # absolute path: a daemonized QEMU runs with / as its working directory
+            shot="$PWD/shots/minute-$(printf %02d "$i")"
+            (echo "screendump $shot.ppm"; sleep 3) | socat - unix-connect:mon.sock >/dev/null
+            convert "$shot.ppm" "$shot.png"
+            rm "$shot.ppm"
           done
-          echo quit | socat - unix-connect:mon.sock || true
+          (echo quit; sleep 1) | socat - unix-connect:mon.sock || true
           ls -l shots
           tail -c 4000 serial.log || true
 
