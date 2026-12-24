@@ -69,6 +69,10 @@
 - Current ISO: run 51591994866, SHA-256 `be4e53812c66545ebeceb26a1f0ff980ba02f6b2196ebeed750252bcc7042a5d`. Not yet copied to B:.
 - Backup before Jorix Welcome: branch `backup/before-welcome`.
 
+- Update safety gate added. Before this, the daily build published straight to `latest`, which installed PCs follow, and tests were started by hand. Now builds publish to `testing` only; `release.yml` verifies the signature, installs the current `latest` in a virtual machine, updates it to the new build, checks health and first login, rolls back, confirms the old version boots, and only then moves `latest`. If any step fails, `latest` does not move.
+- Correction: keyless signing (chosen on 24 December) cannot be enforced on installed PCs, because the policy file cannot match a GitHub workflow identity. The gate verifies it on GitHub, but PCs need a key-based signature. Owner must create the key.
+- Backup before this change: branch `backup/before-update-gate`.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
 - Install to disk not tested; only the live boot is proven.

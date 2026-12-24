@@ -1,6 +1,7 @@
 #!/bin/bash
 # Runs INSIDE the installed Jorix OS virtual machine (injected by test-installed.yml).
-# Boot 1: basic health, network, then a real update. Boot 2: confirm the update and test rollback.
+# Boot 1: health, then update to the candidate image. Boot 2: health and first login on the
+# candidate, then roll back. Boot 3: confirm the old version really came back.
 # The serial port is reopened for every line: a login prompt started later on the same
 # port hangs up anything that keeps it open, which silently swallowed the results before.
 mkdir -p /var/lib/jorix-test
@@ -8,12 +9,17 @@ exec >>/var/lib/jorix-test/run.log 2>&1
 set -u
 p() { echo "JORIX-TEST: $*"; echo "JORIX-TEST: $*" >/dev/ttyS0 2>/dev/null || :; }
 info() { while IFS= read -r line; do p "INFO $1 $line"; done; }
-check() { local name=$1; shift; if "$@"; then p "PASS $name"; else p "FAIL $name"; fi; }
+bad=FAIL
+check() { local name=$1; shift; if "$@"; then p "PASS $name"; else p "$bad $name"; fi; }
+digest() { bootc status --format json | jq -r ".status.$1.image.imageDigest // empty"; }
+candidate=$(cat /run/credentials/@system/jorix.test-candidate 2>/dev/null || true)
 
-mkdir -p /var/lib/jorix-test
 n=$(( $(cat /var/lib/jorix-test/boot 2>/dev/null || echo 0) + 1 ))
 echo "$n" > /var/lib/jorix-test/boot
 p "BOOT $n"
+# With a candidate, boot 1 is still the OLD version: it may lack features the new one adds,
+# so its feature checks are only informational.
+if [ "$n" = 1 ] && [ -n "$candidate" ]; then bad="INFO old-version-lacks"; fi
 
 . /usr/lib/os-release
 p "INFO os-release NAME=$NAME PRETTY_NAME=$PRETTY_NAME VERSION=$VERSION"
@@ -34,13 +40,21 @@ p "INFO registry http $code"
 check network test "$code" = 401 -o "$code" = 200
 
 for c in podman flatpak distrobox steam waydroid lutris; do
-  if command -v "$c" >/dev/null; then p "PASS has-$c"; else p "FAIL has-$c"; fi
+  check "has-$c" command -v "$c"
 done
 
 bootc status 2>&1 | info bootc
 
+if [ "$n" = 3 ]; then
+  check rolled-back test "$(digest booted)" = "$(cat /var/lib/jorix-test/before)"
+  p "DONE"
+  systemctl poweroff
+  exit 0
+fi
+
 # First login: make a throwaway user, log in automatically, and ask the host for a screenshot.
-if [ "$n" = 1 ]; then
+# With a candidate image this waits for boot 2, so it is the candidate that gets checked.
+if [ "$n" = 2 ] || [ -z "$candidate" ]; then
   p "INFO login-manager $(basename "$(readlink -f /etc/systemd/system/display-manager.service)")"
   useradd -m -G wheel jorixtest
   mkdir -p /etc/sddm.conf.d /etc/plasmalogin.conf.d
@@ -84,31 +98,37 @@ if [ -e /run/credentials/@system/jorix.test-android ]; then
 fi
 
 if [ "$n" = 1 ]; then
-  before=$(bootc status --format json | jq -r '.status.booted.image.imageDigest')
+  before=$(digest booted)
+  echo "$before" > /var/lib/jorix-test/before
   p "INFO booted-digest $before"
-  if timeout 1700 bootc upgrade > /var/lib/jorix-test/upgrade.log 2>&1; then
-    tail -n 12 /var/lib/jorix-test/upgrade.log | info upgrade
-    staged=$(bootc status --format json | jq -r '.status.staged.image.imageDigest // empty')
-    if [ -n "$staged" ] && [ "$staged" != "$before" ]; then
-      p "PASS update-downloaded-and-staged $staged"
-      echo "$before" > /var/lib/jorix-test/before
-      p "REBOOT"
-      systemctl reboot
-      exit 0
-    fi
-    p "SKIP update: already on the newest image, so update and rollback were not exercised"
+  if [ -n "$candidate" ]; then update=(bootc switch "$candidate"); else update=(bootc upgrade); fi
+  p "INFO update-command ${update[*]}"
+  timeout 1700 "${update[@]}" > /var/lib/jorix-test/upgrade.log 2>&1
+  rc=$?
+  tail -n 12 /var/lib/jorix-test/upgrade.log | info upgrade
+  staged=$(digest staged)
+  if [ "$rc" != 0 ]; then
+    p "FAIL update (exit $rc)"
+  elif [ -n "$staged" ] && [ "$staged" != "$before" ]; then
+    p "PASS update-downloaded-and-staged $staged"
+    p "REBOOT"
+    systemctl reboot
+    exit 0
   else
-    tail -n 25 /var/lib/jorix-test/upgrade.log | info upgrade
-    p "FAIL update"
+    p "SKIP update: already on that image, so update and rollback were not exercised"
   fi
 else
   before=$(cat /var/lib/jorix-test/before)
-  now=$(bootc status --format json | jq -r '.status.booted.image.imageDigest')
-  check booted-into-update test "$now" != "$before"
-  rb=$(bootc status --format json | jq -r '.status.rollback.image.imageDigest // empty')
-  check rollback-copy-kept test "$rb" = "$before"
-  if bootc rollback > /var/lib/jorix-test/rollback.log 2>&1; then p "PASS rollback-queued"; else p "FAIL rollback-queued"; fi
+  check booted-into-update test "$(digest booted)" != "$before"
+  check rollback-copy-kept test "$(digest rollback)" = "$before"
+  if bootc rollback > /var/lib/jorix-test/rollback.log 2>&1; then
+    p "PASS rollback-queued"
+    p "REBOOT"
+    systemctl reboot
+    exit 0
+  fi
   info rollback < /var/lib/jorix-test/rollback.log
+  p "FAIL rollback-queued"
 fi
 p "DONE"
 systemctl poweroff
