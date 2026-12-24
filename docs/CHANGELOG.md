@@ -65,6 +65,10 @@
 - Jorix Welcome v1 merged (pull request #24) and tested. Installed-system test passed (run 51586987015): files and first-login entry present. ISO boot test (run 51587256263): the window opens with the Jorix screens.
 - Found in that screenshot and fixed: the title bar still said "Bazzite Portal"; the build check meant to catch this could never fail the build (`! grep` is ignored by `set -e`), so it is now an explicit test; Jorix Welcome no longer opens in the live session, where Steam and Waydroid are removed; the Android wording now says experimental, because only the setup is proven. Verify at the next ISO build.
 
+- Jorix Welcome fixes merged (pull request #25) and verified. The installed-system test now creates a throwaway user, logs in and takes a screenshot (run 51594104965): the desktop loads and Jorix Welcome opens with the right title. ISO boot test (run 51595707174): the live dialog says "Welcome to the Live ISO for Jorix OS" / "Install Jorix OS" and Jorix Welcome stays closed there.
+- Current ISO: run 51591994866, SHA-256 `be4e53812c66545ebeceb26a1f0ff980ba02f6b2196ebeed750252bcc7042a5d`. Not yet copied to B:.
+- Backup before Jorix Welcome: branch `backup/before-welcome`.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
 - Install to disk not tested; only the live boot is proven.
