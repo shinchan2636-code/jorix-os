@@ -38,6 +38,10 @@
 - Finding: the live desktop opens "Bazzite Portal" and shows Bazzite announcements. Branding work (phase 3) must cover the portal, announcements and the installer.
 - ISO downloaded to `B:\JorixOS\iso\jorix-os-live.iso` (8,069,836,800 bytes); SHA-256 verified against the build.
 
+- Owner approved a new order of work and working rules (see `docs/PROJECT-PLAN.md`) and supplied the Jorix OS logo and colour palette.
+- Backup before stage work: branch `backup/baseline-phase2` (main as of this point).
+- Stage 1 (stability): added `tests/installed-system-test.sh` and `.github/workflows/test-installed.yml`. They boot an installed disk image in QEMU/KVM and check the OS name, services, network, installed tools, a real update, and rollback.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
 - Install to disk not tested; only the live boot is proven.
