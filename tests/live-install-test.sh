@@ -28,7 +28,9 @@ rootpw --lock
 user --name=owner --groups=wheel --password=test --plaintext
 KS
 } > /tmp/test.ks
-timeout 2700 dbus-run-session -- anaconda --liveinst --text --noninteractive --kickstart=/tmp/test.ks > /tmp/anaconda-out.log 2>&1 </dev/null
+# In live mode the installer reads only its own settings file, so the answers go there.
+cp /tmp/test.ks /usr/share/anaconda/interactive-defaults.ks
+timeout 2700 dbus-run-session -- anaconda --liveinst --text --noninteractive > /tmp/anaconda-out.log 2>&1 </dev/null
 rc=$?
 tail -n 25 /tmp/anaconda-out.log | tr -d '\r' | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | info installer
 if [ "$rc" = 0 ]; then p "PASS install-to-disk"; else p "FAIL install-to-disk (exit $rc)"; grep -a -i "error\|traceback" /tmp/anaconda.log | tail -n 12 | info anaconda; fi
