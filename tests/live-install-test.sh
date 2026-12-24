@@ -40,6 +40,13 @@ export PKEXEC_UID=$(id -u liveuser) LIVECMD="anaconda --liveinst --text"
     tail -n 2 /tmp/anaconda.log | info anaconda-log
     p "INFO disk-used $(lsblk -rno NAME,FSTYPE /dev/vda | tr '\n' ';') $(df -h --output=used /mnt/sysimage 2>/dev/null | tail -1)"
     ps -eo etimes,args --sort=-etimes | grep -E 'yad|bootc|rsync|skopeo|mokutil|grub|efibootmgr' | grep -v grep | tail -n 3 | info running
+    if [ "$(grep -c 'complete all spokes' /tmp/anaconda-out.log)" -ge 3 ]; then
+      # A section of the summary is unfinished, so it will never begin. Say which, and stop.
+      tr -d '\r' < /tmp/anaconda-out.log | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -v '^ *$' | grep -v glean | head -n 60 | info summary
+      grep -hiE 'error|warn|not enough|fail|invalid' /tmp/anaconda.log /tmp/storage.log | grep -v glean | tail -n 25 | info why
+      lsblk -o NAME,SIZE,TYPE,FSTYPE | info disks
+      pkill -f 'anaconda --liveinst'; break
+    fi
     if pgrep -x yad >/dev/null; then   # information window: a person would click OK
       p "INFO window $(pgrep -ax yad | tail -n 1)"; pkill -x yad
     fi
