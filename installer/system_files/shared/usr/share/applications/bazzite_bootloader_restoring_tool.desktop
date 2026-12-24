@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
 Icon=tools-wizard-symbolic
-Name=Bazzite Bootloader Restoring Tool BETA
-Name[sv]=Bazzites verktyg för återställning av starthanteraren (beta)
-Name[uk]=Відновлювач завантажувача Bazzite (у розробці)
+Name=Jorix OS Bootloader Restoring Tool BETA
+Name[sv]=Jorix OS verktyg för återställning av starthanteraren (beta)
+Name[uk]=Відновлювач завантажувача Jorix OS (у розробці)
 Comment=Restore the bootloader of an installation if has been overriden by Windows
 Comment[sv]=Återställ en installations starthanterare om den har skrivits över av Windows
 Comment[uk]=Відновити завантажувач, що був перезаписаний Windows

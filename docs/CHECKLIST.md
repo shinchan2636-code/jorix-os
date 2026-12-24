@@ -46,7 +46,15 @@ Sorted by MoSCoW. Tick only when there is evidence.
 ## Phase 3: app layers and branding
 
 ### Must
-- [ ] Logo, wallpaper, boot screen, installer branding (no Bazzite or Fedora marks; the live installer currently shows Bazzite artwork)
+- [x] Logo in the start menu and About page. Evidence: run 51553642710 screenshot
+- [x] Default wallpaper on the desktop and lock screen. Evidence: same run
+- [x] Accent colour, hostname `jorix`, support links, bootloader entry name
+- [x] Bazzite Portal and announcement pop-ups no longer auto-start
+- [ ] Live welcome dialog wording (changed, verify at next ISO build)
+- [ ] Boot splash on the installed system (file replaced; initramfs not regenerated)
+- [ ] Login screen theme
+- [ ] Installer (Anaconda) screens, Bazzite Portal app and `ujust` texts
+- [ ] Vector or high-resolution logo originals (current files are cropped from a 1536x1024 image)
 
 ### Should
 - [ ] Waydroid first-boot setup
