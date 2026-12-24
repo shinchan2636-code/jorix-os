@@ -60,7 +60,7 @@ Sorted by MoSCoW. Tick only when there is evidence.
 
 ### Must
 - [x] Jorix Welcome opens with Jorix screens. Evidence: run 51587256263 screenshot (live session)
-- [ ] Jorix Welcome seen opening on an installed system's first login (only its files are checked so far)
+- [x] Jorix Welcome opens on an installed system's first login. Evidence: run 51594104965 screenshot
 - [ ] Every button in Jorix Welcome clicked and working
 - [ ] Windows-installer helper: opening a `.exe` offers the native app, web app, Wine or WinBoat
 
@@ -71,7 +71,7 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] Default wallpaper on the desktop and lock screen. Evidence: same run
 - [x] Accent colour, hostname `jorix`, support links, bootloader entry name
 - [x] Bazzite Portal and announcement pop-ups no longer auto-start
-- [ ] Live welcome dialog wording (changed, verify at next ISO build)
+- [x] Live welcome dialog says Jorix OS. Evidence: run 51595707174 screenshot
 - [ ] Boot splash on the installed system (file replaced; initramfs not regenerated)
 - [ ] Login screen theme
 - [ ] Installer (Anaconda) screens, Bazzite Portal app and `ujust` texts
