@@ -56,6 +56,14 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [ ] Android windows integrated with the desktop (multi-window)
 - [ ] Tested on real hardware, including Nvidia graphics
 
+## Stage 4: Jorix Welcome and Windows-installer helper
+
+### Must
+- [x] Jorix Welcome opens with Jorix screens. Evidence: run 51587256263 screenshot (live session)
+- [ ] Jorix Welcome seen opening on an installed system's first login (only its files are checked so far)
+- [ ] Every button in Jorix Welcome clicked and working
+- [ ] Windows-installer helper: opening a `.exe` offers the native app, web app, Wine or WinBoat
+
 ## Phase 3: app layers and branding
 
 ### Must

@@ -7,7 +7,7 @@ screens:
     actions:
       - id: "jorix-what-runs"
         title: "See what Jorix OS can run"
-        description: "Linux apps, Windows games and Android apps work today. Read the honest list of what works and what does not."
+        description: "Linux apps, Windows games, Android apps and more. Read the list of what works, what is experimental and what does not work."
         default: false
         script: "xdg-open https://github.com/shinchan2636-code/jorix-os#what-runs-on-it"
       - id: "jorix-store"
@@ -21,7 +21,7 @@ screens:
         default: false
         script: "xdg-open https://github.com/shinchan2636-code/jorix-os/issues"
   - title: "Android apps"
-    description: "Run Android apps on your desktop"
+    description: "Run Android apps on your desktop (experimental)"
     actions:
       - id: "jorix-android"
         title: "Set up Android apps"

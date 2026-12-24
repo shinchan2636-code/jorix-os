@@ -62,6 +62,9 @@
 - Jorix Welcome v1 added. It reuses the Bazzite portal program (yafti) with Jorix screens: Welcome, Android apps (set up, extras, graphics card, reset, open), Windows apps and games (Steam, Lutris, web apps), More tools (update, advanced tools). It opens on first login and has its own 'Launch at startup' switch. The Bazzite Portal itself is untouched and reachable from Advanced tools.
 - Found during this work: the Web Apps tool (`webapp-manager`) is already in the image, so that competitor feature only needed a button.
 
+- Jorix Welcome v1 merged (pull request #24) and tested. Installed-system test passed (run 51586987015): files and first-login entry present. ISO boot test (run 51587256263): the window opens with the Jorix screens.
+- Found in that screenshot and fixed: the title bar still said "Bazzite Portal"; the build check meant to catch this could never fail the build (`! grep` is ignored by `set -e`), so it is now an explicit test; Jorix Welcome no longer opens in the live session, where Steam and Waydroid are removed; the Android wording now says experimental, because only the setup is proven. Verify at the next ISO build.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
 - Install to disk not tested; only the live boot is proven.
