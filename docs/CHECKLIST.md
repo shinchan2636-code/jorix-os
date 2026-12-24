@@ -32,6 +32,17 @@ Sorted by MoSCoW. Tick only when there is evidence.
 ### Should
 - [ ] Waydroid tested (also check Nvidia graphics)
 
+## Stage 1: core OS stability (owner's order of work)
+
+### Must
+- [x] Installed system boots to the graphical login in a UEFI virtual machine. Evidence: run 51544357474
+- [x] Networking works (address assigned, registry reachable)
+- [x] No failed services after boot
+- [x] Update downloads, stages and boots. Evidence: same run, booted digest changed
+- [x] Recovery: previous version kept and rollback can be queued
+- [ ] Tested on real hardware (drivers, Wi-Fi, graphics, sound, suspend). A virtual machine cannot prove this
+- [ ] Rollback actually booted back into (only queued so far)
+
 ## Phase 3: app layers and branding
 
 ### Must
