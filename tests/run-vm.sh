@@ -33,7 +33,7 @@ qemu-system-x86_64 \
   "$@" -daemonize -pidfile "$PWD/qemu.pid"
 hmp() { (echo "$1"; sleep 2) | socat - "unix-connect:$PWD/mon.sock" >/dev/null || true; }
 running() { kill -0 "$(cat qemu.pid 2>/dev/null)" 2>/dev/null; }
-end=$((SECONDS + MINUTES * 60)); next=$((SECONDS + 300))
+start=$SECONDS; end=$((SECONDS + MINUTES * 60)); next=$((SECONDS + 300))
 while running && [ $SECONDS -lt $end ]; do
   # "JORIX-TEST: KEY <n> <key>" presses a key on the VM's keyboard, once per number
   while read -r num key; do
@@ -42,6 +42,13 @@ while running && [ $SECONDS -lt $end ]; do
   for s in $(grep -ao 'JORIX-TEST: SCREENSHOT [a-z0-9-]*' "$SERIAL" | awk '{print $3}' | sort -u); do
     [ -f "shots/$s.ppm" ] || hmp "screendump $PWD/shots/$s.ppm"
   done
+  # Nothing heard yet: show what is on the screen, and give up after 15 minutes.
+  if ! grep -aq 'JORIX-TEST' "$SERIAL" 2>/dev/null; then
+    for t in 20 60 120 300; do
+      [ $((SECONDS - start)) -lt $t ] || [ -f "shots/silent-$t.ppm" ] || hmp "screendump $PWD/shots/silent-$t.ppm"
+    done
+    [ $((SECONDS - start)) -lt 900 ] || { echo "The VM said nothing for 15 minutes"; break; }
+  fi
   if [ $SECONDS -ge $next ]; then
     next=$((SECONDS + 300)); grep -a 'JORIX-TEST' "$SERIAL" | tail -2 || true
   fi

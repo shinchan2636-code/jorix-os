@@ -9,7 +9,11 @@ on:
     inputs:
       run_id:
         description: "Run ID of the 'Build live ISO' run to test"
-        required: true
+        required: false
+        type: string
+      disk_run:
+        description: "Skip the install and boot the disk an earlier run of this test installed"
+        required: false
         type: string
 
 jobs:
@@ -37,6 +41,7 @@ jobs:
           sudo chmod 666 /dev/kvm
 
       - name: Download ISO
+        if: ${{ !inputs.disk_run }}
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ inputs.run_id }}
@@ -46,13 +51,48 @@ jobs:
           (cd iso && sha256sum -c jorix-os-live.iso-CHECKSUM)
 
       - name: Install to a blank disk
+        if: ${{ !inputs.disk_run }}
         run: |
           qemu-img create -f qcow2 disk.qcow2 80G
           ISO=iso/jorix-os-live.iso MEM=11G GUEST_SCRIPT=tests/live-install-test.sh SERIAL=live.log MINUTES=45 bash tests/run-vm.sh
           grep -aq 'PASS install-to-disk' live.log
 
+      - name: Keep the installed disk
+        if: ${{ !inputs.disk_run }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installed-disk
+          path: |
+            disk.qcow2
+            vars.fd
+          retention-days: 3
+
+      - name: Fetch the installed disk
+        if: ${{ inputs.disk_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISK_RUN: ${{ inputs.disk_run }}
+        run: |
+          gh run download "$DISK_RUN" --repo "$GITHUB_REPOSITORY" --name installed-disk
+          # stands in for the install log of that run
+          echo "JORIX-TEST: INFO disk from run $DISK_RUN; JORIX-TEST: DONE" > live.log
+
       - name: Boot the installed system
         run: GUEST_SCRIPT=tests/installed-system-test.sh SERIAL=installed.log MINUTES=45 bash tests/run-vm.sh
+
+      - name: What the disk says, if the boot went wrong
+        if: failure()
+        run: |
+          [ -f disk.qcow2 ] || exit 0
+          sudo qemu-img convert -O raw disk.qcow2 disk.raw
+          dev=$(sudo losetup -Pf --show disk.raw); mkdir -p m b
+          sudo mount -o ro,subvolid=5 "${dev}p3" m; sudo mount -o ro "${dev}p2" b
+          sudo ls m b b/loader/entries || true
+          sudo sh -c 'cat b/loader/entries/*.conf' || true
+          j=$(sudo find m -type d -path '*log/journal' | head -1); echo "journal: $j"
+          sudo journalctl -D "$j" --list-boots || true
+          sudo journalctl -D "$j" -b --no-pager -p warning -o short-monotonic | tail -n 80 || true
+          sudo journalctl -D "$j" -b --no-pager -o short-monotonic | grep -iE 'jorix|credential|Reached target|smbios|default target' | tail -n 60 || true
 
       - name: Results
         if: always()
