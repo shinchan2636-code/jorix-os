@@ -26,11 +26,14 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-24.04
     permissions:
+      contents: read
       packages: read
     outputs:
       ref: ${{ steps.pick.outputs.ref }}
       needed: ${{ steps.pick.outputs.needed }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install Cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
@@ -48,6 +51,11 @@ jobs:
             --certificate-identity "https://github.com/$GITHUB_REPOSITORY/.github/workflows/build.yml@refs/heads/main" \
             "$IMAGE@$new" > /dev/null
           echo "signature verified: built by this repository's main branch"
+          pub=system_files/etc/pki/containers/jorix-os.pub
+          if [ -f "$pub" ]; then
+            cosign verify --new-bundle-format=false --insecure-ignore-tlog --key "$pub" "$IMAGE@$new" > /dev/null
+            echo "signature verified: Jorix OS key, so installed PCs will accept it"
+          fi
           echo "ref=$IMAGE@$new" >> "$GITHUB_OUTPUT"
           if [ "$new" = "$cur" ]; then echo "needed=false"; else echo "needed=true"; fi >> "$GITHUB_OUTPUT"
 

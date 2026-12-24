@@ -107,3 +107,20 @@ test -x /usr/lib/winboat/winboat
 find /usr/bin /usr/libexec -maxdepth 1 -name __pycache__ -newer /ctx/build.sh -exec rm -rf {} + || :
 update-desktop-database /usr/share/applications || :
 dnf clean all
+
+### Only accept Jorix OS updates signed with the Jorix OS key
+# Active as soon as the public key is in the repository.
+if [ -f /etc/pki/containers/jorix-os.pub ]; then
+    grep -q 'BEGIN PUBLIC KEY' /etc/pki/containers/jorix-os.pub
+    python3 - <<'PY'
+import json
+p = "/etc/containers/policy.json"
+d = json.load(open(p))
+d["transports"]["docker"]["ghcr.io/shinchan2636-code/jorix-os"] = [{
+    "type": "sigstoreSigned", "keyPath": "/etc/pki/containers/jorix-os.pub",
+    "signedIdentity": {"type": "matchRepository"}}]
+json.dump(d, open(p, "w"), indent=4)
+PY
+    printf 'docker:\n  ghcr.io/shinchan2636-code/jorix-os:\n    use-sigstore-attachments: true\n' \
+        > /etc/containers/registries.d/jorix-os.yaml
+fi
