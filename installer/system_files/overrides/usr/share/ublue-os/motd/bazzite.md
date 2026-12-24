@@ -1,9 +1,9 @@
-# Welcome to Bazzite Live ISO 󰊴
+# Welcome to Jorix OS Live ISO 󰊴
 󱋩 `%IMAGE_NAME%`
 
 󰋼 The Live ISO is designed for installation and troubleshooting.
 `rpm-ostree` commands will not work here. If you've successfully installed
-Bazzite, *please restart your computer*.
+Jorix OS, *please restart your computer*.
 
 |  Command | Description |
 | ------- | ----------- |

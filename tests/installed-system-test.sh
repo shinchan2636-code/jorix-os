@@ -58,6 +58,8 @@ fi
 # With a candidate image this waits for boot 2, so it is the candidate that gets checked.
 if [ "$n" = 2 ] || [ -z "$candidate" ]; then
   p "INFO login-manager $(basename "$(readlink -f /etc/systemd/system/display-manager.service)")"
+  p "SCREENSHOT login-screen"
+  sleep 8
   useradd -m -G wheel jorixtest
   mkdir -p /etc/sddm.conf.d /etc/plasmalogin.conf.d
   printf '[Autologin]\nUser=jorixtest\nSession=plasma\n' | tee /etc/sddm.conf.d/zz-test.conf /etc/plasmalogin.conf.d/zz-test.conf >/dev/null
