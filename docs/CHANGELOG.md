@@ -47,6 +47,11 @@
 - Stage 2 (branding): `branding/make_assets.py` crops the owner's brand board into the logo mark, app icon and J tile, and draws a 4K wallpaper in the brand colours. Applied: start menu and distributor icons, About page (name, logo, tagline), default wallpaper, boot splash watermark file, accent colour `#0077FF`, default hostname `jorix`, support links, bootloader entry name. Bazzite's portal and announcement pop-ups no longer auto-start (both apps remain installed).
 - Branding limits: logos are cropped from a 1536x1024 raster, so they are soft above about 256 px. The login screen is not themed. The boot splash file is replaced but the installed system's initramfs is not regenerated, to avoid touching a working boot path. The Bazzite Portal app and `ujust` texts still say Bazzite.
 
+- Stage 2 merged (pull request #16) and rebuilt: image (run 51547098265), disk image (run 51548706383), live ISO (run 51548703228, SHA-256 `f44ef175d9055607dfc72208fbc97b577a0108e5ae68bab81729821cdbeec5ba`).
+- Stage 2 verified: installed-system test on the branded image passed (run 51551994568; login prompt now reads `jorix login:`; update step skipped because the image was already the newest). ISO boot test passed (run 51553642710): screenshots show the Jorix wallpaper on the desktop and lock screen, the J start-menu icon, and no Bazzite Portal pop-up.
+- The blank screen seen at minute 8 of the first boot test was the screen locker, confirmed by the lock-screen screenshot in this run.
+- Found in that run: the live session's welcome dialog still said "Welcome to the Live ISO for Bazzite" / "Install Bazzite". Wording changed to Jorix OS in `installer/system_files`. Not yet verified; takes effect at the next ISO build.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
 - Install to disk not tested; only the live boot is proven.
