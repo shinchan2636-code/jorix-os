@@ -83,6 +83,18 @@ jobs:
           ls -l shots
           tail -c 4000 serial.log || true
 
+      - name: Print small screenshots to the log
+        if: always()
+        run: |
+          # Lets the result be checked from the log without downloading the artifact.
+          for f in shots/minute-02.png shots/minute-04.png "$(ls shots/*.png | tail -1)"; do
+            [ -f "$f" ] || continue
+            echo "=====BEGIN $f====="
+            convert "$f" -resize 800x -quality 45 jpg:- | base64 -w 0
+            echo
+            echo "=====END $f====="
+          done
+
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
