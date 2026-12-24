@@ -15,6 +15,7 @@ sleep 8
 pkill -f liveinst; pkill -f anaconda; pkill -f firefox; sleep 15
 rm -f /run/anaconda.pid /var/run/anaconda.pid
 {
+  # A text-mode install turns the desktop off unless told otherwise (xconfig, below).
   # without the error pop-up, which would wait for a click for ever
   sed '/^%onerror/,/^%end/d' /usr/share/anaconda/interactive-defaults.ks
   cat <<'KS'
@@ -25,6 +26,7 @@ zerombr
 clearpart --all --initlabel --drives=vda
 autopart --type=btrfs
 rootpw --lock
+xconfig --startxonboot
 user --name=owner --groups=wheel --password=test --plaintext
 KS
 } > /tmp/test.ks

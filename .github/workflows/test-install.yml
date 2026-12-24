@@ -81,7 +81,7 @@ jobs:
         run: GUEST_SCRIPT=tests/installed-system-test.sh SERIAL=installed.log MINUTES=45 bash tests/run-vm.sh
 
       - name: What the disk says, if the boot went wrong
-        if: failure()
+        if: always()
         run: |
           [ -f disk.qcow2 ] || exit 0
           sudo qemu-img convert -O raw disk.qcow2 disk.raw
