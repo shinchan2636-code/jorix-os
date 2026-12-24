@@ -42,16 +42,19 @@ export PKEXEC_UID=$(id -u liveuser) LIVECMD="anaconda --liveinst --text"
     ps -eo etimes,args --sort=-etimes | grep -E 'yad|bootc|rsync|skopeo|mokutil|grub|efibootmgr' | grep -v grep | tail -n 3 | info running
     if [ "$(grep -c 'complete all spokes' /tmp/anaconda-out.log)" -ge 3 ]; then
       # A section of the summary is unfinished, so it will never begin. Say which, and stop.
-      tr -d '\r' < /tmp/anaconda-out.log | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -v '^ *$' | grep -v glean | head -n 60 | info summary
+      tr -d '\r' < /tmp/anaconda-out.log | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | grep -v '^ *$' | grep -v glean | sed -n '18,110p' | info summary
       grep -hiE 'error|warn|not enough|fail|invalid' /tmp/anaconda.log /tmp/storage.log | grep -v glean | tail -n 25 | info why
       lsblk -o NAME,SIZE,TYPE,FSTYPE | info disks
-      pkill -f 'anaconda --liveinst'; break
+      pkill -x timeout; break
     fi
     if pgrep -x yad >/dev/null; then   # information window: a person would click OK
       p "INFO window $(pgrep -ax yad | tail -n 1)"; pkill -x yad
     fi
   done ) & reporter=$!
-while sleep 60; do echo b; done | timeout -k 20 1800 liveinst > /tmp/anaconda-out.log 2>&1
+# The disk is only accepted once a person opens section 3 and continues through its questions
+# (which disk, how to use it, which layout). Then "b" begins. Later lines are ignored.
+{ sleep 75; for a in 3 c c c; do echo $a; sleep 15; done; while sleep 60; do echo b; done; } |
+  timeout -k 20 1800 liveinst > /tmp/anaconda-out.log 2>&1
 rc=${PIPESTATUS[1]}
 kill $reporter
 tail -n 25 /tmp/anaconda-out.log | tr -d '\r' | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | info installer
