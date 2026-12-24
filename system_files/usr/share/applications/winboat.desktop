@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=WinBoat
+Comment=Run Windows programs in a real Windows (needs your own licence)
+Exec=winboat
+Icon=computer
+Terminal=false
+Type=Application
+Categories=Utility;
+Keywords=windows;office;vm;

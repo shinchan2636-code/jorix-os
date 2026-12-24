@@ -32,6 +32,8 @@ check graphical-target systemctl is-active --quiet graphical.target
 check display-manager systemctl is-active --quiet display-manager.service
 
 check welcome-installed test -x /usr/bin/jorix-welcome -a -s /usr/share/jorix/welcome.yml -a -x /usr/libexec/jorix-welcome.py
+check windows-helper test -x /usr/bin/jorix-open-windows -a -x /usr/lib/winboat/winboat
+check windows-helper-default grep -q "x-msi=au.com.jrcomtech.JorixWindows" /etc/xdg/mimeapps.list
 check welcome-autostart test -s /etc/skel/.config/autostart/jorix-welcome.desktop
 
 ip -br addr | info net
@@ -64,34 +66,14 @@ if [ "$n" = 2 ] || [ -z "$candidate" ]; then
   loginctl list-sessions --no-legend | info login-session
   check first-login pgrep -u jorixtest plasmashell
   check welcome-opened pgrep -u jorixtest -f jorix-welcome.py
-  p "SCREENSHOT"
-  sleep 25
+  p "SCREENSHOT first-login"
+  sleep 12
   rm -f /etc/sddm.conf.d/zz-test.conf /etc/plasmalogin.conf.d/zz-test.conf
 fi
 
-# Optional Android (Waydroid) probe, switched on by the workflow's "android" input.
-if [ -e /run/credentials/@system/jorix.test-android ]; then
-  p "INFO android binder $(grep -c binder /proc/filesystems) filesystems, modules: $(lsmod | grep -c -i binder)"
-  for u in https://ota.waydro.id/system/lineage/waydroid_x86_64/VANILLA.json https://sourceforge.net/projects/waydroid/; do
-    p "INFO android-net $u http $(curl -s -o /dev/null -m 30 -w '%{http_code}' -L "$u" || true)"
-  done
-  # Same steps as Bazzite's own `ujust configure-waydroid init`: explicit image sources, then relabel.
-  systemctl enable waydroid-container.service 2>&1 | info android-enable
-  p "INFO android-env selinux=$(getenforce 2>&1) context=$(id -Z 2>&1) version=$(waydroid --version 2>&1 | tail -n 1)"
-  PYTHONUNBUFFERED=1 timeout 1500 waydroid --details-to-stdout init -c 'https://ota.waydro.id/system' -v 'https://ota.waydro.id/vendor' > /var/lib/jorix-test/waydroid-init.log 2>&1
-  rc=$?
-  restorecon -R /var/lib/waydroid 2>&1 | tail -n 2 | info android-restorecon
-  ausearch -m avc -ts recent 2>/dev/null | grep -a denied | tail -n 6 | cut -c1-260 | info android-selinux-denial
-  ls -laZ /var/lib/waydroid 2>&1 | head -n 6 | info android-dir
-  if [ "$rc" = 0 ]; then p "PASS android-init"; else p "FAIL android-init (exit $rc; 124 means it ran out of time)"; fi
-  tail -n 15 /var/lib/jorix-test/waydroid-init.log | cut -c1-220 | info android-init
-  tail -n 15 /var/lib/waydroid/waydroid.log 2>/dev/null | cut -c1-220 | info android-log
-  du -sh /var/lib/waydroid 2>/dev/null | info android-size
-  systemctl start waydroid-container.service 2>&1 | info android-start
-  sleep 15
-  check android-container-service systemctl is-active --quiet waydroid-container.service
-  waydroid status 2>&1 | info android-status
-  journalctl -u waydroid-container.service --no-pager -n 8 2>&1 | info android-journal
+# Buttons, Android and Windows programs, switched on by the workflow's "apps" input.
+if [ -e /run/credentials/@system/jorix.test-apps ] && { [ "$n" = 2 ] || [ -z "$candidate" ]; }; then
+  . /run/credentials/@system/jorix.test-apps
   p "DONE"
   systemctl poweroff
   exit 0

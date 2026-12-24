@@ -46,8 +46,18 @@ screens:
         default: false
         script: "nohup setsid waydroid show-full-ui >&/dev/null"
   - title: "Windows apps and games"
-    description: "Games work now. Windows business apps are planned"
+    description: "Games, everyday programs and business apps"
     actions:
+      - id: "jorix-open-windows"
+        title: "Open a Windows program"
+        description: "Choose a .exe or .msi file. Jorix OS suggests the Linux or web version if there is one, or tries to run it. Double-clicking the file does the same."
+        default: false
+        script: "nohup setsid jorix-open-windows >&/dev/null"
+      - id: "jorix-winboat"
+        title: "Windows business apps with WinBoat"
+        description: "Runs a real Windows inside Jorix OS for programs that need it. Needs your own Windows licence, virtualisation turned on, at least 4 GB of spare memory and 32 GB of disk space."
+        default: false
+        script: "nohup setsid winboat >&/dev/null"
       - id: "jorix-steam"
         title: "Play Windows games with Steam"
         description: "Most Windows games on Steam run through Proton. Some games with anti-cheat do not."

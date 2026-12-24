@@ -1,0 +1,78 @@
+# Sourced by installed-system-test.sh after the test user has logged in.
+# Runs the real command behind each Jorix Welcome button in that user's desktop session.
+u() { systemd-run --user -M jorixtest@ --collect --quiet bash -c "$1" 2>&1 | info run; }
+shot() { sleep "${2:-1}"; p "SCREENSHOT $1"; sleep 8; }
+button() { python3 - "$1" "${2:-}" <<'PY'
+import sys, yaml
+for s in yaml.safe_load(open('/usr/share/jorix/welcome.yml'))['screens']:
+    for a in s['actions']:
+        if a['id'] == sys.argv[1]:
+            print(next((o['script'] for o in a.get('options', []) if o['id'] == sys.argv[2]), a.get('script')))
+PY
+}
+wait_for() { local t=$1; shift; for _ in $(seq 1 $((t / 5))); do "$@" >/dev/null 2>&1 && return 0; sleep 5; done; return 1; }
+opens() { # name, button id, process pattern, seconds
+  u "$(button "$2")"
+  check "button-$1" wait_for "$4" pgrep -u jorixtest -f "$3"
+  shot "$1" 12
+  pkill -u jorixtest -f "$3"; sleep 3
+}
+echo 'jorixtest ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/zz-test
+u 'kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false; systemctl --user mask --now plasma-powerdevil'
+pkill -u jorixtest -f jorix-welcome.py
+
+opens store jorix-store '[Bb]azaar' 60
+opens webapps jorix-webapps 'webapp-manager' 60
+opens advanced jorix-advanced '/usr/share/yafti/yafti.yml' 60
+opens lutris jorix-lutris '[l]utris' 90
+opens winboat jorix-winboat '/usr/lib/winboat/winboat|/usr/bin/winboat' 60
+opens steam jorix-steam 'steam' 90
+opens open-windows jorix-open-windows 'kdialog' 60
+for b in jorix-what-runs jorix-help; do
+  url=$(button $b | grep -o 'https://[^ "]*')
+  check "link-$b" test "$(curl -sL -o /dev/null -m 30 -w '%{http_code}' "$url")" = 200
+done
+check update-command ujust --show update
+for d in jorixtest; do
+  p "INFO browser $(runuser -u $d -- xdg-settings get default-web-browser 2>&1)"
+done
+
+# Opening a known Windows installer by file type: the choice window must appear.
+runuser -u jorixtest -- bash -c 'printf MZ > ~/vlc-3.0.21-win64.exe'
+u 'xdg-open ~/vlc-3.0.21-win64.exe'
+check exe-opens-helper wait_for 30 pgrep -u jorixtest -f 'kdialog.*vlc'
+shot exe-choices 4
+pkill -u jorixtest kdialog
+
+# A real Windows installer through Proton, then the program it installed.
+runuser -u jorixtest -- curl -fsSL -o /home/jorixtest/7z.exe https://www.7-zip.org/a/7z2409-x64.exe
+u 'jorix-open-windows --run ~/7z.exe /S; echo $? > ~/proton-exit'
+wait_for 900 test -s /home/jorixtest/proton-exit
+p "INFO proton-exit $(cat /home/jorixtest/proton-exit 2>&1)"
+tail -n 6 /home/jorixtest/.local/share/jorix/windows.log 2>&1 | cut -c1-200 | info proton-log
+entry=$(ls /home/jorixtest/.local/share/applications/jorix-windows-*.desktop 2>/dev/null | head -1)
+p "INFO menu-entry $entry"
+check exe-install-adds-menu-entry test -n "$entry"
+u "gtk-launch $(basename "$entry")"
+check exe-installed-program-opens wait_for 120 pgrep -u jorixtest -f '7zFM.exe'
+shot windows-program 15
+pkill -u jorixtest -f '7zFM|wineserver|umu'
+
+# Android: the set-up button, then a desktop session, then a real app.
+u "($(button jorix-android init)) </dev/null > ~/android.log 2>&1; echo done >> ~/android.log"
+wait_for 1500 grep -q '^done$' /home/jorixtest/android.log
+tail -n 5 /home/jorixtest/android.log | cut -c1-200 | info android-setup
+check button-android-setup test -s /var/lib/waydroid/images/system.img
+u "$(button jorix-android-open)"
+booted() { [ "$(waydroid shell getprop sys.boot_completed 2>/dev/null | tr -d '\r\n')" = 1 ]; }
+check android-boots wait_for 420 booted
+runuser -u jorixtest -- env XDG_RUNTIME_DIR=/run/user/1000 waydroid status 2>&1 | info android-status
+shot android 20
+runuser -u jorixtest -- curl -fsSL -o /home/jorixtest/fdroid.apk https://f-droid.org/F-Droid.apk
+u 'waydroid app install ~/fdroid.apk'
+has_app() { waydroid shell pm list packages 2>/dev/null | grep -q org.fdroid.fdroid; }
+check android-app-installs wait_for 120 has_app
+u 'waydroid app launch org.fdroid.fdroid'
+check android-app-opens wait_for 90 waydroid shell pidof org.fdroid.fdroid
+shot android-app 25
+tail -n 12 /var/lib/waydroid/waydroid.log 2>/dev/null | cut -c1-200 | info android-log

@@ -12,8 +12,9 @@ Jorix OS is built on [Bazzite](https://bazzite.gg) (Universal Blue / Fedora Atom
 |---|---|---|
 | Linux apps | Native, Flatpak app store | Included from the base |
 | Windows games | Steam + Proton, Lutris | Included from the base |
-| Android apps | Waydroid | Included from the base, first-boot setup planned |
-| Windows business apps | WinBoat (your own Windows licence) | Planned |
+| Android apps | Waydroid | Included, experimental. Set up from Jorix Welcome |
+| Windows business apps | WinBoat (your own Windows licence) | Included, beta |
+| Other Windows programs (`.exe`, `.msi`) | Jorix helper with Proton | Works for many programs, not all |
 | Mac apps | Darling | Experimental, planned |
 | iPhone apps | Not possible | Won't do |
 
