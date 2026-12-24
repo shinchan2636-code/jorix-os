@@ -39,6 +39,22 @@ done
 
 bootc status 2>&1 | info bootc
 
+# First login: make a throwaway user, log in automatically, and ask the host for a screenshot.
+if [ "$n" = 1 ]; then
+  p "INFO login-manager $(basename "$(readlink -f /etc/systemd/system/display-manager.service)")"
+  useradd -m -G wheel jorixtest
+  mkdir -p /etc/sddm.conf.d /etc/plasmalogin.conf.d
+  printf '[Autologin]\nUser=jorixtest\nSession=plasma\n' | tee /etc/sddm.conf.d/zz-test.conf /etc/plasmalogin.conf.d/zz-test.conf >/dev/null
+  systemctl restart display-manager.service
+  sleep 100
+  loginctl list-sessions --no-legend | info login-session
+  check first-login pgrep -u jorixtest plasmashell
+  check welcome-opened pgrep -u jorixtest -f jorix-welcome.py
+  p "SCREENSHOT"
+  sleep 25
+  rm -f /etc/sddm.conf.d/zz-test.conf /etc/plasmalogin.conf.d/zz-test.conf
+fi
+
 # Optional Android (Waydroid) probe, switched on by the workflow's "android" input.
 if [ -e /run/credentials/@system/jorix.test-android ]; then
   p "INFO android binder $(grep -c binder /proc/filesystems) filesystems, modules: $(lsmod | grep -c -i binder)"

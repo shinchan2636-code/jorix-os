@@ -94,6 +94,9 @@ jobs:
           # Wait until the VM powers itself off (test finished) or 60 minutes pass.
           for i in $(seq 1 360); do
             kill -0 "$(cat qemu.pid)" 2>/dev/null || break
+            if [ ! -f login.ppm ] && grep -aq 'JORIX-TEST: SCREENSHOT' serial.log; then
+              (echo "screendump $PWD/login.ppm"; sleep 3) | socat - "unix-connect:$PWD/mon.sock" >/dev/null || true
+            fi
             if [ $((i % 30)) = 0 ]; then
               grep -a 'JORIX-TEST' serial.log | tail -3 || true
               (echo "screendump $PWD/shot.ppm"; sleep 2) | socat - "unix-connect:$PWD/mon.sock" >/dev/null || true
@@ -112,6 +115,8 @@ jobs:
           grep -a 'JORIX-TEST' serial.log || echo "no test output on the serial port"
           echo "===== SCREENSHOT ====="
           if [ -f shot.ppm ]; then convert shot.ppm -resize 800x -quality 45 jpg:- | base64 -w 0; echo; fi
+          echo "===== FIRST LOGIN SCREENSHOT ====="
+          if [ -f login.ppm ]; then convert login.ppm -resize 1000x -quality 55 jpg:- | base64 -w 0; echo; fi
           echo "===== END ====="
           grep -aq 'JORIX-TEST: DONE' serial.log
           ! grep -aq 'JORIX-TEST: FAIL' serial.log
