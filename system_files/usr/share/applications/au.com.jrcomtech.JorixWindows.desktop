@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Open a Windows program
+Comment=Choose the best way to open a .exe or .msi file
+Exec=jorix-open-windows %f
+Icon=application-x-ms-dos-executable
+Terminal=false
+Type=Application
+Categories=Utility;
+MimeType=application/vnd.microsoft.portable-executable;application/x-ms-dos-executable;application/x-msdownload;application/x-msi;
+Keywords=windows;exe;msi;proton;wine;

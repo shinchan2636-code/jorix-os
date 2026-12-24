@@ -12,8 +12,8 @@ on:
         description: "Run ID of the 'Build disk images' run whose qcow2 to test"
         required: true
         type: string
-      android:
-        description: "Also try Android (Waydroid) initialisation instead of the update test"
+      apps:
+        description: "Also test the Jorix Welcome buttons, Android and Windows programs (slow)"
         required: false
         default: false
         type: boolean
@@ -27,7 +27,7 @@ on:
       run_id:
         required: true
         type: string
-      android:
+      apps:
         required: false
         default: false
         type: boolean
@@ -39,7 +39,7 @@ jobs:
   test:
     name: Boot installed system and test
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 110
     permissions:
       contents: read
       actions: read
@@ -79,12 +79,13 @@ jobs:
 
       - name: Boot and run the tests
         env:
-          ANDROID: ${{ inputs.android }}
+          APPS: ${{ inputs.apps }}
           CANDIDATE: ${{ inputs.candidate }}
         run: |
           set -euxo pipefail
+          mkdir -p shots
           EXTRA=()
-          if [ "$ANDROID" = "true" ]; then EXTRA=(-smbios "type=11,value=io.systemd.credential:jorix.test-android=1"); fi
+          if [ "$APPS" = "true" ]; then EXTRA=(-smbios "type=11,value=io.systemd.credential.binary:jorix.test-apps=$(base64 -w0 tests/apps-test.sh)"); fi
           if [ -n "$CANDIDATE" ]; then EXTRA+=(-smbios "type=11,value=io.systemd.credential:jorix.test-candidate=$CANDIDATE"); fi
           # The test runs in the same SELinux context as an administrator's shell. As a plain
           # service (initrc_t), confined tools such as Waydroid were blocked in ways a user never sees.
@@ -110,17 +111,17 @@ jobs:
             -smbios "type=11,value=io.systemd.credential.binary:jorix.test-script=$SCRIPT" \
             "${EXTRA[@]}" \
             -daemonize -pidfile "$PWD/qemu.pid"
-          # Wait until the VM powers itself off (test finished) or 60 minutes pass.
-          for i in $(seq 1 360); do
+          # Wait until the VM powers itself off (test finished) or 75 minutes pass.
+          for i in $(seq 1 1500); do
             kill -0 "$(cat qemu.pid)" 2>/dev/null || break
-            if [ ! -f login.ppm ] && grep -aq 'JORIX-TEST: SCREENSHOT' serial.log; then
-              (echo "screendump $PWD/login.ppm"; sleep 3) | socat - "unix-connect:$PWD/mon.sock" >/dev/null || true
-            fi
-            if [ $((i % 30)) = 0 ]; then
+            for s in $(grep -ao 'JORIX-TEST: SCREENSHOT [a-z0-9-]*' serial.log | awk '{print $3}' | sort -u); do
+              [ -f "shots/$s.ppm" ] || (echo "screendump $PWD/shots/$s.ppm"; sleep 2) | socat - "unix-connect:$PWD/mon.sock" >/dev/null || true
+            done
+            if [ $((i % 100)) = 0 ]; then
               grep -a 'JORIX-TEST' serial.log | tail -3 || true
               (echo "screendump $PWD/shot.ppm"; sleep 2) | socat - "unix-connect:$PWD/mon.sock" >/dev/null || true
             fi
-            sleep 10
+            sleep 3
           done
           if kill -0 "$(cat qemu.pid)" 2>/dev/null; then
             echo "VM still running after the time limit"
@@ -136,8 +137,12 @@ jobs:
           grep -a 'JORIX-TEST' serial.log || echo "no test output on the serial port"
           echo "===== SCREENSHOT ====="
           if [ -f shot.ppm ]; then convert shot.ppm -resize 800x -quality 45 jpg:- | base64 -w 0; echo; fi
-          echo "===== FIRST LOGIN SCREENSHOT ====="
-          if [ -f login.ppm ]; then convert login.ppm -resize 1000x -quality 55 jpg:- | base64 -w 0; echo; fi
+          for f in shots/*.ppm; do
+            [ -f "$f" ] || continue
+            echo "=====BEGIN $f====="
+            convert "$f" -resize 900x -quality 50 jpg:- | base64 -w 0; echo
+            echo "=====END $f====="
+          done
           echo "===== END ====="
           grep -aq 'JORIX-TEST: DONE' serial.log
           if grep -aq 'JORIX-TEST: FAIL' serial.log; then exit 1; fi

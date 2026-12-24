@@ -1,0 +1,136 @@
+#!/usr/bin/python3
+"""Jorix OS: what happens when someone opens a Windows program (.exe or .msi).
+
+Offers, in this order: the Linux version, the web version, running it with Proton,
+or a real Windows through WinBoat. Nothing runs until the user picks something.
+
+  jorix-open-windows [FILE]                  show the choices (asks for a file if none given)
+  jorix-open-windows --run FILE [ARGS...]    run with Proton straight away (menu entries use this)
+"""
+import json, os, re, subprocess, sys
+from pathlib import Path
+
+TITLE = "Open a Windows program"
+KNOWN = Path("/usr/share/jorix/windows-apps.json")
+DATA = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+PREFIX = DATA / "jorix/windows"
+MENU = DATA / "applications"
+
+
+def dialog(*args):
+    r = subprocess.run(["kdialog", "--title", TITLE, *args], stdout=subprocess.PIPE, text=True)
+    return r.returncode == 0, r.stdout.strip()
+
+
+def known_app(filename):
+    for app in json.loads(KNOWN.read_text()):
+        if re.search(app["match"], filename, re.I):
+            return app
+    return None
+
+
+def shortcuts():
+    return {p for p in PREFIX.glob("drive_c/**/Start Menu/**/*.lnk")
+            if not re.search(r"uninstall|readme|website|help", p.stem, re.I)}
+
+
+def desktop_quote(text):
+    """Quote one argument for a .desktop Exec line, as the Desktop Entry spec asks."""
+    for ch in ('\\', '"', '`', '$'):
+        text = text.replace(ch, '\\' + ch)
+    return '"' + text.replace("\\", "\\\\").replace("%", "%%") + '"'
+
+
+def add_to_menu(link):
+    MENU.mkdir(parents=True, exist_ok=True)
+    name = re.sub(r"[\x00-\x1f]", " ", link.stem)
+    entry = MENU / ("jorix-windows-" + re.sub(r"[^A-Za-z0-9]+", "-", name).strip("-").lower() + ".desktop")
+    entry.write_text("[Desktop Entry]\nType=Application\n"
+                     f"Name={name.replace(chr(92), chr(92) * 2)}\nComment=Windows program\n"
+                     f"Exec=jorix-open-windows --run {desktop_quote(str(link))}\n"
+                     "Icon=application-x-ms-dos-executable\nCategories=Utility;\n")
+
+
+def run_with_proton(path, args=()):
+    PREFIX.mkdir(parents=True, exist_ok=True)
+    before = shortcuts()
+    env = dict(os.environ, WINEPREFIX=str(PREFIX), GAMEID="umu-default")
+    kind = path.suffix.lower()
+    if kind == ".msi":
+        cmd = ["umu-run", "msiexec", "/i", "Z:" + str(path).replace("/", "\\"), *args]
+    elif kind == ".lnk":
+        cmd = ["umu-run", "start", "/wait", "/unix", str(path), *args]
+    else:
+        cmd = ["umu-run", str(path), *args]
+    log = PREFIX.parent / "windows.log"
+    with open(log, "w") as out:
+        code = subprocess.run(cmd, env=env, cwd=path.parent, stdout=out, stderr=subprocess.STDOUT).returncode
+    new = shortcuts() - before
+    for link in new:
+        add_to_menu(link)
+    return code, sorted(p.stem for p in new), log
+
+
+def install_flatpak(app):
+    script = ('flatpak install -y --user --or-update flathub "$1" || '
+              '{ echo; echo "The install failed."; read -rp "Press Enter to close..." _; exit 1; }; '
+              'nohup setsid flatpak run "$1" >/dev/null 2>&1 & sleep 2')
+    subprocess.run(["flatpak", "remote-add", "--user", "--if-not-exists", "flathub",
+                    "https://dl.flathub.org/repo/flathub.flatpakrepo"])
+    subprocess.run(["xdg-terminal-exec", "bash", "-c", script, "jorix", app["flatpak"]])
+
+
+def main(argv):
+    if argv[:1] == ["--run"] and len(argv) > 1:
+        return run_with_proton(Path(argv[1]).absolute(), argv[2:])[0]
+
+    if argv:
+        path = Path(argv[0]).absolute()
+    else:
+        ok, chosen = dialog("--getopenfilename", str(Path.home()), "Windows programs (*.exe *.msi *.EXE *.MSI)")
+        if not ok:
+            return 0
+        path = Path(chosen)
+    if path.suffix.lower() not in (".exe", ".msi") or not path.is_file():
+        dialog("--sorry", f"{path.name} is not a Windows program that can be opened. Choose a .exe or .msi file.")
+        return 1
+
+    app = known_app(path.name)
+    choices = []
+    if app and "flatpak" in app:
+        choices += ["native", f"Install the Linux version of {app['name']} (recommended)"]
+    elif app and "installed" in app:
+        choices += ["native", f"Open {app['name']}, already part of Jorix OS (recommended)"]
+    elif app and "web" in app:
+        choices += ["web", f"Use {app['name']} in the browser (recommended)"]
+    choices += ["proton", "Try to run it here with Proton (works for many programs, not all)",
+                "winboat", "Use a real Windows inside Jorix OS with WinBoat (needs your own Windows licence)"]
+    ok, choice = dialog("--menu", f"{path.name} is a Windows program.\n\nHow do you want to open it? "
+                        "Only run programs from people you trust: they can read your files.", *choices)
+    if not ok:
+        return 0
+
+    if choice == "native" and "installed" in app:
+        subprocess.Popen([app["installed"]], start_new_session=True)
+    elif choice == "native":
+        install_flatpak(app)
+    elif choice == "web":
+        subprocess.run(["xdg-open", app["web"]])
+    elif choice == "winboat":
+        subprocess.Popen(["winboat"], start_new_session=True)
+    elif choice == "proton":
+        if not (DATA / "umu").exists():
+            dialog("--passivepopup", "The first Windows program takes a few minutes: "
+                   "Jorix OS downloads Proton first. The program opens when it is ready.", "15")
+        code, added, log = run_with_proton(path)
+        if added:
+            dialog("--msgbox", "Added to your app menu: " + ", ".join(added))
+        elif code:
+            dialog("--sorry", f"{path.name} stopped with an error, so it may not work with Proton. "
+                   f"You can try WinBoat instead.\n\nDetails: {log}")
+        return code
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

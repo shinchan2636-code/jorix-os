@@ -81,3 +81,29 @@ fi
 python3 -m py_compile /usr/libexec/jorix-welcome.py
 python3 -c "import yaml; yaml.safe_load(open('/usr/share/jorix/welcome.yml'))"
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || :
+
+### Windows programs: helper, WinBoat, fonts
+# Opening a .exe or .msi starts jorix-open-windows (system_files), which offers the choices.
+python3 -m py_compile /usr/bin/jorix-open-windows
+python3 -c "import json; json.load(open('/usr/share/jorix/windows-apps.json'))"
+for t in vnd.microsoft.portable-executable x-ms-dos-executable x-msdownload x-msi; do
+    echo "application/$t=au.com.jrcomtech.JorixWindows.desktop"
+done > /tmp/mime
+sed -i '/^\[Default Applications\]/r /tmp/mime' /etc/xdg/mimeapps.list
+grep -q '^application/x-msi=au.com.jrcomtech' /etc/xdg/mimeapps.list
+command -v umu-run xfreerdp kdialog
+
+# Carlito and Caladea have the same letter widths as Calibri and Cambria, so Office files keep their layout.
+dnf -y install podman-compose google-carlito-fonts google-crosextra-caladea-fonts
+
+# WinBoat runs a real Windows in a container. Windows itself is not included. Pinned and checked.
+WINBOAT=0.9.2
+curl -fsSL --retry 3 -o /tmp/winboat.tar.gz "https://github.com/TibixDev/winboat/releases/download/v$WINBOAT/winboat-$WINBOAT-x64.tar.gz"
+echo "aa5a6ae3e28367dce234d146d4866cea02ae840713b65d8d7456eb277a4e8c98  /tmp/winboat.tar.gz" | sha256sum -c
+mkdir -p /usr/lib/winboat
+tar -xzf /tmp/winboat.tar.gz -C /usr/lib/winboat --strip-components=1 --no-same-owner
+ln -sf /usr/lib/winboat/winboat /usr/bin/winboat
+test -x /usr/lib/winboat/winboat
+find /usr/bin /usr/libexec -maxdepth 1 -name __pycache__ -newer /ctx/build.sh -exec rm -rf {} + || :
+update-desktop-database /usr/share/applications || :
+dnf clean all
