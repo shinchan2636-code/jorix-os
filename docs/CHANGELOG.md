@@ -73,6 +73,17 @@
 - Correction: keyless signing (chosen on 24 December) cannot be enforced on installed PCs, because the policy file cannot match a GitHub workflow identity. The gate verifies it on GitHub, but PCs need a key-based signature. Owner must create the key.
 - Backup before this change: branch `backup/before-update-gate`.
 
+## 25 December 2026
+
+- Windows helper (`jorix-open-windows`), WinBoat 0.9.2, podman-compose and Office-compatible fonts (Carlito, Caladea) added and released through the gate.
+- Apps test added (`tests/apps-test.sh`). Final result, run 51622866581: all checks passed. Earlier runs exposed faults in the test itself (apps closed too early, matching its own command line, screen lock, full disk), which were fixed.
+- KDE deliberately stops other apps from handing over `.exe` files; opening them from the file manager works. This protection was left on.
+- The first gate run after the helper was blocked by a mistake in the test (new features were required after rolling back to the old version). `latest` did not move. Fixed.
+- Install-from-ISO test added (`test-install.yml`), and the installer now has the Jorix OS name, logo and colours.
+- Enforced update signatures prepared: they switch on when the owner's public key is in the repository.
+- Name check: no exact "Jorix" software trademark found in a web search; a US application for JORIXXY in class 9 is pending. Not a legal search.
+- Known limit: the base image has no Nvidia driver. PCs with an Nvidia card use the basic open driver until there is an Nvidia edition.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
 - Install to disk not tested; only the live boot is proven.

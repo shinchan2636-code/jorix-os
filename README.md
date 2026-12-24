@@ -18,6 +18,8 @@ Jorix OS is built on [Bazzite](https://bazzite.gg) (Universal Blue / Fedora Atom
 | Mac apps | Darling | Experimental, planned |
 | iPhone apps | Not possible | Won't do |
 
+PCs with an Nvidia graphics card currently run on the basic open driver, which is slow for games. An Nvidia edition is planned.
+
 Jorix OS does not include Windows or macOS. No operating system can promise that every app works.
 
 ## Project documents
