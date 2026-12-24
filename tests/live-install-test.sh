@@ -54,13 +54,22 @@ export PKEXEC_UID=$(id -u liveuser) LIVECMD="anaconda --liveinst --text"
 # The disk is only accepted once a person opens section 3 and continues through its questions
 # (which disk, how to use it, which layout). Then "b" begins. Later lines are ignored.
 { sleep 75; for a in 3 c c c; do echo $a; sleep 15; done; while sleep 60; do echo b; done; } |
-  timeout -k 20 1800 liveinst > /tmp/anaconda-out.log 2>&1
-rc=${PIPESTATUS[1]}
+  timeout -k 20 1800 liveinst > /tmp/anaconda-out.log 2>&1 &
+# The launcher does not exit by itself in text mode, so go by what the installer says.
+for i in $(seq 1 180); do
+  grep -q 'Installation complete' /tmp/anaconda-out.log && break
+  pgrep -x timeout >/dev/null || [ "$i" -lt 6 ] || break
+  sleep 10
+done
+sleep 75   # the next "b" closes the installer, which releases the disk
+grep -q 'Installation complete' /tmp/anaconda-out.log; rc=$?
+umount -R /mnt/sysimage 2>/dev/null; umount -R /mnt/sysroot 2>/dev/null; sync
+pkill -x timeout
 kill $reporter
 tail -n 25 /tmp/anaconda-out.log | tr -d '\r' | sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' | info installer
 udevadm settle; partprobe /dev/vda 2>/dev/null; sleep 3
-# The exit code is not enough: it is also 0 when the installer quits without installing.
-if [ "$rc" = 0 ] && [ "$(lsblk -rno FSTYPE /dev/vda | grep -c -E 'vfat|ext4|btrfs')" -ge 3 ]; then p "PASS install-to-disk"; else p "FAIL install-to-disk (exit $rc)"; grep -a -i "error\|traceback" /tmp/anaconda.log | tail -n 12 | info anaconda; fi
+# Its word is not enough: the disk must really hold a system.
+if [ "$rc" = 0 ] && [ "$(lsblk -rno FSTYPE /dev/vda | grep -c -E 'vfat|ext4|btrfs')" -ge 3 ]; then p "PASS install-to-disk"; else p "FAIL install-to-disk (installer did not report success, or the disk is empty)"; grep -a -i "error\|traceback" /tmp/anaconda.log | tail -n 12 | info anaconda; fi
 lsblk -o NAME,SIZE,FSTYPE,LABEL /dev/vda | info disk
 efibootmgr 2>/dev/null | info boot-entry
 p "DONE"
