@@ -42,6 +42,9 @@
 - Backup before stage work: branch `backup/baseline-phase2` (main as of this point).
 - Stage 1 (stability): added `tests/installed-system-test.sh` and `.github/workflows/test-installed.yml`. They boot an installed disk image in QEMU/KVM and check the OS name, services, network, installed tools, a real update, and rollback.
 
+- Stage 2 (branding): `branding/make_assets.py` crops the owner's brand board into the logo mark, app icon and J tile, and draws a 4K wallpaper in the brand colours. Applied: start menu and distributor icons, About page (name, logo, tagline), default wallpaper, boot splash watermark file, accent colour `#0077FF`, default hostname `jorix`, support links, bootloader entry name. Bazzite's portal and announcement pop-ups no longer auto-start (both apps remain installed).
+- Branding limits: logos are cropped from a 1536x1024 raster, so they are soft above about 256 px. The login screen is not themed. The boot splash file is replaced but the installed system's initramfs is not regenerated, to avoid touching a working boot path. The Bazzite Portal app and `ujust` texts still say Bazzite.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
 - Install to disk not tested; only the live boot is proven.
