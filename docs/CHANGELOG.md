@@ -55,6 +55,8 @@
 - Competitor review done and recorded in `docs/PROJECT-PLAN.md` (MoSCoW). Owner agreed to move the welcome tour and Windows-installer helper to straight after the Android stage.
 - Stage 3 started: the installed-system test can now also try Android (Waydroid) initialisation in the virtual machine, to learn what works before designing the first-boot setup.
 
+- Android probe: three runs failed with `waydroid init` exiting 1 and no output. Root cause found with SELinux audit records: the test started Waydroid from a plain service (`initrc_t`), which moved it into the confined `waydroid_t` domain where it could not even write its log. That is a fault in the test method, not evidence about the OS. The test now runs in the administrator-shell context.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
 - Install to disk not tested; only the live boot is proven.
