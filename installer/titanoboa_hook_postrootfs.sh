@@ -35,7 +35,7 @@ SECUREBOOT_DOC_URL_QR="/usr/share/ublue-os/secure_boot_qr.png"
 # Bazzite anaconda profile
 : ${VARIANT_ID:?}
 
-echo "Bazzite release $VERSION_ID ($VERSION_CODENAME)" >/etc/system-release
+echo "Jorix OS release $VERSION_ID ($VERSION_CODENAME)" >/etc/system-release
 
 # Secureboot Key Fetch
 mkdir -p /usr/share/ublue-os
@@ -253,9 +253,7 @@ dnf -yq remove steam lutris bazaar waydroid || :
 rm -vf /etc/profile.d/verify_motd.sh
 
 (
-    wallpaper_url=https://github.com/ublue-os/bazzite/raw/refs/heads/main/press_kit/art/Convergence_Wallpaper_DX.jxl
-    wallpaper_file=/usr/share/wallpapers/convergence.jxl
-    wget -nv -O "$wallpaper_file" "$wallpaper_url"
+    # Jorix OS: keep the Jorix wallpaper already in the image instead of downloading Bazzite's.
     rm -f /usr/share/backgrounds/default.xml
 )
 
