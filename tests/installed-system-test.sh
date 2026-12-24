@@ -1,9 +1,13 @@
 #!/bin/bash
 # Runs INSIDE the installed Jorix OS virtual machine (injected by test-installed.yml).
 # Boot 1: basic health, network, then a real update. Boot 2: confirm the update and test rollback.
-exec >/dev/ttyS0 2>&1
+# The serial port is reopened for every line: a login prompt started later on the same
+# port hangs up anything that keeps it open, which silently swallowed the results before.
+mkdir -p /var/lib/jorix-test
+exec >>/var/lib/jorix-test/run.log 2>&1
 set -u
-p() { echo "JORIX-TEST: $*"; }
+p() { echo "JORIX-TEST: $*"; echo "JORIX-TEST: $*" >/dev/ttyS0 2>/dev/null || :; }
+info() { while IFS= read -r line; do p "INFO $1 $line"; done; }
 check() { local name=$1; shift; if "$@"; then p "PASS $name"; else p "FAIL $name"; fi; }
 
 mkdir -p /var/lib/jorix-test
@@ -17,11 +21,11 @@ check os-name test "$NAME" = "Jorix OS"
 
 sleep 30   # let the desktop and late services settle
 p "INFO system-state $(systemctl is-system-running)"
-systemctl --failed --no-legend --plain | sed 's/^/JORIX-TEST: INFO failed-unit /'
+systemctl --failed --no-legend --plain | info failed-unit
 check graphical-target systemctl is-active --quiet graphical.target
 check display-manager systemctl is-active --quiet display-manager.service
 
-ip -br addr | sed 's/^/JORIX-TEST: INFO net /'
+ip -br addr | info net
 code=$(curl -s -o /dev/null -m 30 -w '%{http_code}' https://ghcr.io/v2/ || true)
 p "INFO registry http $code"
 check network test "$code" = 401 -o "$code" = 200
@@ -30,13 +34,13 @@ for c in podman flatpak distrobox steam waydroid lutris; do
   if command -v "$c" >/dev/null; then p "PASS has-$c"; else p "FAIL has-$c"; fi
 done
 
-bootc status 2>&1 | sed 's/^/JORIX-TEST: INFO bootc /'
+bootc status 2>&1 | info bootc
 
 if [ "$n" = 1 ]; then
   before=$(bootc status --format json | jq -r '.status.booted.image.imageDigest')
   p "INFO booted-digest $before"
   if timeout 1700 bootc upgrade > /var/lib/jorix-test/upgrade.log 2>&1; then
-    tail -n 12 /var/lib/jorix-test/upgrade.log | sed 's/^/JORIX-TEST: INFO upgrade /'
+    tail -n 12 /var/lib/jorix-test/upgrade.log | info upgrade
     staged=$(bootc status --format json | jq -r '.status.staged.image.imageDigest // empty')
     if [ -n "$staged" ] && [ "$staged" != "$before" ]; then
       p "PASS update-downloaded-and-staged $staged"
@@ -47,7 +51,7 @@ if [ "$n" = 1 ]; then
     fi
     p "SKIP update: already on the newest image, so update and rollback were not exercised"
   else
-    tail -n 25 /var/lib/jorix-test/upgrade.log | sed 's/^/JORIX-TEST: INFO upgrade /'
+    tail -n 25 /var/lib/jorix-test/upgrade.log | info upgrade
     p "FAIL update"
   fi
 else
@@ -56,7 +60,8 @@ else
   check booted-into-update test "$now" != "$before"
   rb=$(bootc status --format json | jq -r '.status.rollback.image.imageDigest // empty')
   check rollback-copy-kept test "$rb" = "$before"
-  if bootc rollback 2>&1 | sed 's/^/JORIX-TEST: INFO rollback /'; then p "PASS rollback-queued"; else p "FAIL rollback-queued"; fi
+  if bootc rollback > /var/lib/jorix-test/rollback.log 2>&1; then p "PASS rollback-queued"; else p "FAIL rollback-queued"; fi
+  info rollback < /var/lib/jorix-test/rollback.log
 fi
 p "DONE"
 systemctl poweroff
