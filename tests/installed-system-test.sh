@@ -25,6 +25,15 @@ if [ "$n" != 2 ] && [ -n "$candidate" ]; then bad="INFO old-version-lacks"; fi
 p "INFO os-release NAME=$NAME PRETTY_NAME=$PRETTY_NAME VERSION=$VERSION"
 check os-name test "$NAME" = "Jorix OS"
 
+# The disk image ships with a small root partition; use the whole test disk.
+if [ "$n" = 1 ]; then
+  part=$(findmnt -no SOURCE /sysroot | sed 's/\[.*//')
+  echo ', +' | sfdisk --force --no-reread -N "$(grep -o '[0-9]*$' <<<"$part")" /dev/vda; partx -u /dev/vda
+  mount -o remount,rw /sysroot
+  case $(findmnt -no FSTYPE /sysroot) in btrfs) btrfs filesystem resize max /sysroot;; xfs) xfs_growfs /sysroot;; ext4) resize2fs "$part";; esac
+fi
+p "INFO disk-free $(df -h --output=avail /var | tail -1)"
+
 sleep 30   # let the desktop and late services settle
 p "INFO system-state $(systemctl is-system-running)"
 systemctl --failed --no-legend --plain | info failed-unit

@@ -35,6 +35,10 @@ hmp() { (echo "$1"; sleep 2) | socat - "unix-connect:$PWD/mon.sock" >/dev/null |
 running() { kill -0 "$(cat qemu.pid 2>/dev/null)" 2>/dev/null; }
 end=$((SECONDS + MINUTES * 60)); next=$((SECONDS + 300))
 while running && [ $SECONDS -lt $end ]; do
+  # "JORIX-TEST: KEY <n> <key>" presses a key on the VM's keyboard, once per number
+  while read -r num key; do
+    [ -f "shots/.key$num" ] || { touch "shots/.key$num"; hmp "sendkey $key"; }
+  done < <(grep -ao 'JORIX-TEST: KEY [0-9]* [a-z0-9-]*' "$SERIAL" | awk '{print $3, $4}')
   for s in $(grep -ao 'JORIX-TEST: SCREENSHOT [a-z0-9-]*' "$SERIAL" | awk '{print $3}' | sort -u); do
     [ -f "shots/$s.ppm" ] || hmp "screendump $PWD/shots/$s.ppm"
   done
