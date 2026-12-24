@@ -9,7 +9,7 @@ jobs:
     steps:
       - run: |
           for a in winboat-0.9.2-x86_64.rpm winboat-0.9.2-x64.tar.gz winboat-0.9.2-x86_64.AppImage; do echo "ASSET $a $(curl -sIL -o /dev/null -w '%{http_code}' https://github.com/TibixDev/winboat/releases/download/v0.9.2/$a)"; done
-          echo "### assets"; curl -s https://api.github.com/repos/TibixDev/winboat/releases/tags/v0.9.2 | jq -r '.prerelease,(.assets[]|[.name,.size,.digest]|@tsv)'
+          curl -sL -o w.tar.gz https://github.com/TibixDev/winboat/releases/download/v0.9.2/winboat-0.9.2-x64.tar.gz; sha256sum w.tar.gz; ls -l w.tar.gz; tar -tzf w.tar.gz | head -30; tar -tzf w.tar.gz | grep -i -E "icon|desktop|png$" | head
           sudo podman run --rm ghcr.io/shinchan2636-code/jorix-os:latest bash -c '
           echo "### mime"; grep -n -E "x-ms-dos-executable|x-msdownload|x-msi|portable-executable|x-dosexec" /usr/share/applications/mimeinfo.cache /etc/xdg/mimeapps.list /usr/share/applications/mimeapps.list /usr/share/applications/*.desktop 2>/dev/null
           echo "### sharedmime"; grep -n -E "portable-executable|x-msi" /usr/share/mime/globs2; cat /etc/xdg/mimeapps.list | head -40
