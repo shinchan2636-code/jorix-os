@@ -32,6 +32,8 @@
 
 - Live ISO built (run 51466533604): artifact `jorix-os-live-iso`, 8.07 GB, kept for 7 days.
 
+- Added `.github/workflows/test-iso.yml`: boots the live ISO in a QEMU/KVM virtual machine on GitHub and saves a screenshot every minute. Reason: the owner's PC runs Windows 10 Home with no virtual machine software installed.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
 - ISO not yet downloaded or booted in a virtual machine.
