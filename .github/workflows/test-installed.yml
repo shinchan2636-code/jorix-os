@@ -67,9 +67,12 @@ jobs:
           set -euxo pipefail
           EXTRA=()
           if [ "$ANDROID" = "true" ]; then EXTRA=(-smbios "type=11,value=io.systemd.credential:jorix.test-android=1"); fi
+          # The test runs in the same SELinux context as an administrator's shell. As a plain
+          # service (initrc_t), confined tools such as Waydroid were blocked in ways a user never sees.
           UNIT=$(printf '%s\n' '[Unit]' 'Description=Jorix OS installed-system test' \
             'After=network-online.target graphical.target' 'Wants=network-online.target' \
             '[Service]' 'Type=oneshot' 'TimeoutStartSec=infinity' \
+            'SELinuxContext=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023' \
             'ExecStart=/bin/bash /run/credentials/@system/jorix.test-script' | base64 -w0)
           DROPIN=$(printf '%s\n' '[Unit]' 'Wants=jorix-test.service' | base64 -w0)
           SCRIPT=$(base64 -w0 tests/installed-system-test.sh)
