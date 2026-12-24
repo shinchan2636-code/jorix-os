@@ -52,6 +52,9 @@
 - The blank screen seen at minute 8 of the first boot test was the screen locker, confirmed by the lock-screen screenshot in this run.
 - Found in that run: the live session's welcome dialog still said "Welcome to the Live ISO for Bazzite" / "Install Bazzite". Wording changed to Jorix OS in `installer/system_files`. Not yet verified; takes effect at the next ISO build.
 
+- Competitor review done and recorded in `docs/PROJECT-PLAN.md` (MoSCoW). Owner agreed to move the welcome tour and Windows-installer helper to straight after the Android stage.
+- Stage 3 started: the installed-system test can now also try Android (Waydroid) initialisation in the virtual machine, to learn what works before designing the first-boot setup.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
 - Install to disk not tested; only the live boot is proven.

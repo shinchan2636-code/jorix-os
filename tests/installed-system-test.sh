@@ -36,6 +36,22 @@ done
 
 bootc status 2>&1 | info bootc
 
+# Optional Android (Waydroid) probe, switched on by the workflow's "android" input.
+if [ -e /run/credentials/@system/jorix.test-android ]; then
+  p "INFO android binder $(grep -c binder /proc/filesystems) filesystems, modules: $(lsmod | grep -c -i binder)"
+  if timeout 1500 waydroid init > /var/lib/jorix-test/waydroid-init.log 2>&1; then p "PASS android-init"; else p "FAIL android-init"; fi
+  tail -n 10 /var/lib/jorix-test/waydroid-init.log | info android-init
+  du -sh /var/lib/waydroid 2>/dev/null | info android-size
+  systemctl start waydroid-container.service 2>&1 | info android-start
+  sleep 15
+  check android-container-service systemctl is-active --quiet waydroid-container.service
+  waydroid status 2>&1 | info android-status
+  journalctl -u waydroid-container.service --no-pager -n 8 2>&1 | info android-journal
+  p "DONE"
+  systemctl poweroff
+  exit 0
+fi
+
 if [ "$n" = 1 ]; then
   before=$(bootc status --format json | jq -r '.status.booted.image.imageDigest')
   p "INFO booted-digest $before"

@@ -51,15 +51,16 @@ A free public operating system, under the Jorix OS name, that runs as many kinds
 - Shipping Windows or macOS inside the ISO
 - Any promise that every app works
 
-## Order of work (approved by the owner, 24 December 2026)
+## Order of work (approved by the owner, 24 December 2026; reordered the same day)
 
-1. **Core OS stability.** Verify booting, drivers, networking, updates and recovery.
-2. **Branding.** Jorix OS logo, colours, boot splash, login screen, desktop theme.
+1. **Core OS stability.** Done in a virtual machine; real hardware still to test.
+2. **Branding.** Logo, wallpaper, colours done; installer, portal and login screen still to do.
 3. **Android first-boot setup.** Waydroid, Android initialisation, app installation.
-4. **Windows compatibility.** Integrate WinBoat; evaluate alongside Wine and virtual machines. Not every Windows app will work.
-5. **Signature policy.** Application signing, package verification, trusted software policy. Basic verification is not left to the end.
-6. **Universal installer.** "Jorix Connect" to manage supported Linux, Windows and Android installers.
-7. **Testing and optimisation.** Performance, security, compatibility, recovery.
+4. **Jorix Welcome and Windows-installer helper.** Moved up after a competitor review: a first-run tour, and a helper that catches a double-clicked `.exe` and offers the native app, the web app, Wine or WinBoat, in that order. This is the first part of Jorix Connect.
+5. **Windows compatibility.** Integrate WinBoat; evaluate alongside Wine and virtual machines. Not every Windows app will work.
+6. **Signature policy.** Application signing, package verification, trusted software policy.
+7. **Jorix Connect (full).** One place to manage Linux, Windows and Android installers.
+8. **Testing and optimisation.** Performance, security, compatibility, recovery.
 
 ### Working rules (from the owner)
 
@@ -74,3 +75,34 @@ A free public operating system, under the Jorix OS name, that runs as many kinds
 ### Brand
 
 Logo and palette supplied by the owner (`branding/source/jorix-os-brand-board.png`): Navy `#0B1F4D`, Blue `#0077FF`, Cyan `#00D4FF`, Red `#E53935`, Gold `#FFC107`, Light `#F3F6FB`. Tagline: "An Operating System by JrComTech".
+
+## Competitor review (24 December 2026)
+
+Main competitor for people leaving Windows: Zorin OS 18.2. Also Linux Mint; for gaming, Bazzite, SteamOS and Nobara.
+
+### Must
+- Windows-installer helper (Zorin recognises 430+ Windows installers and suggests alternatives)
+- First-run welcome tour (Jorix currently shows nothing on first login)
+- Jorix name in the installer, portal and help texts
+
+### Should
+- Web apps as desktop apps (for Microsoft 365, Teams and similar)
+- OneDrive in the file manager
+- Windows-style window snapping turned on and shown in the tour
+- Open-source substitutes for Windows fonts
+- A published support period
+- Download page and website
+
+### Could
+- Remote desktop (RDP) login
+- A lighter edition for old PCs
+- Dual-boot guidance in the installer
+
+### Won't (for now)
+- A paid Pro edition
+
+### Already ahead
+- Read-only system image with tested update and rollback
+- Gaming ready out of the box
+- Android app support built in
+- Signed images
