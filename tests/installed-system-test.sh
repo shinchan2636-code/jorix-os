@@ -17,9 +17,9 @@ candidate=$(cat /run/credentials/@system/jorix.test-candidate 2>/dev/null || tru
 n=$(( $(cat /var/lib/jorix-test/boot 2>/dev/null || echo 0) + 1 ))
 echo "$n" > /var/lib/jorix-test/boot
 p "BOOT $n"
-# With a candidate, boot 1 is still the OLD version: it may lack features the new one adds,
-# so its feature checks are only informational.
-if [ "$n" = 1 ] && [ -n "$candidate" ]; then bad="INFO old-version-lacks"; fi
+# With a candidate, boot 1 and boot 3 (after the rollback) run the OLD version. It may lack
+# features the new one adds, so its feature checks are only informational.
+if [ "$n" != 2 ] && [ -n "$candidate" ]; then bad="INFO old-version-lacks"; fi
 
 . /usr/lib/os-release
 p "INFO os-release NAME=$NAME PRETTY_NAME=$PRETTY_NAME VERSION=$VERSION"
@@ -48,6 +48,7 @@ done
 bootc status 2>&1 | info bootc
 
 if [ "$n" = 3 ]; then
+  bad=FAIL
   check rolled-back test "$(digest booted)" = "$(cat /var/lib/jorix-test/before)"
   p "DONE"
   systemctl poweroff
