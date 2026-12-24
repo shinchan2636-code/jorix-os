@@ -59,6 +59,9 @@
 
 - Android probe passed (run 51576214290): `waydroid init` with Bazzite's image sources downloaded LineageOS 20 (2.3 GB on disk), the container service is active, and `waydroid status` reports the session as stopped, which is expected with nobody logged in. Not yet proven: starting an Android session on a desktop, installing an app, graphics speed.
 
+- Jorix Welcome v1 added. It reuses the Bazzite portal program (yafti) with Jorix screens: Welcome, Android apps (set up, extras, graphics card, reset, open), Windows apps and games (Steam, Lutris, web apps), More tools (update, advanced tools). It opens on first login and has its own 'Launch at startup' switch. The Bazzite Portal itself is untouched and reachable from Advanced tools.
+- Found during this work: the Web Apps tool (`webapp-manager`) is already in the image, so that competitor feature only needed a button.
+
 ### Not done yet
 - Package visibility on GHCR not confirmed as public.
 - Install to disk not tested; only the live boot is proven.

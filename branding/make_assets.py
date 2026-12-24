@@ -76,6 +76,7 @@ for name in ("places/distributor-logo", "places/distributor-logo-white", "places
              "apps/start-here"):
     svg_wrap(square(tile, 128), "icons", "hicolor", "scalable", name + ".svg")
 save(square(app, 256), "icons", "hicolor", "256x256", "apps", "jorix-os.png")
+save(square(app, 256), "icons", "hicolor", "256x256", "apps", "au.com.jrcomtech.JorixWelcome.png")
 
 # Wallpaper in the brand colours, drawn at quarter size then enlarged.
 W, H = 960, 540
