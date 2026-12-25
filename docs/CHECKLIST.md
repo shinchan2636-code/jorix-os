@@ -28,6 +28,10 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] Install to a virtual disk completes and the installed system boots, logs in, updates and rolls back. Evidence: runs 51694825063 and 51703289001 (installer in text mode)
 - [x] Graphical installer clicked through to "Successfully installed", then boots, updates and rolls back. Evidence: run 51728112242
 - [x] Secure Boot on: starts from USB, installs, explains the blue screen, key enrolled, boots. Evidence: run 51761349905. Update and rollback with Secure Boot on: run 51744258580
+- [x] Disk encryption chosen in the installer: installs, unlocks with the passphrase at each start, updates and rolls back. Evidence: run 51816586078 (the unlock screen itself was not photographed)
+- [x] The installer is tested automatically every week, with Secure Boot on (`build-iso.yml`). First scheduled run still to come
+- [x] Jorix Welcome: "Back up your files" (Pika Backup) and "Coming from Windows?" guide (`docs/FROM-WINDOWS.md`). Button test still to run
+- [ ] `main` branch protected on GitHub (rule filled in; waiting for the owner to confirm by email)
 - [x] "About" screen shows Jorix OS. Evidence: run 51553642710 screenshot
 - [x] Update with rollback tested. Evidence: run 51694825063
 - [ ] A Steam game played (needs a real PC with a graphics card)

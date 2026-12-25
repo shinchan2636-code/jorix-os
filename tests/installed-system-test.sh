@@ -28,7 +28,7 @@ check os-name test "$NAME" = "Jorix OS"
 # The disk image ships with a small root partition; use the whole test disk.
 if [ "$n" = 1 ]; then
   part=$(findmnt -no SOURCE /sysroot | sed 's/\[.*//')
-  echo ', +' | sfdisk --force --no-reread -N "$(grep -o '[0-9]*$' <<<"$part")" /dev/vda; partx -u /dev/vda
+  [[ $part == /dev/vda* ]] && echo ', +' | sfdisk --force --no-reread -N "$(grep -o '[0-9]*$' <<<"$part")" /dev/vda; partx -u /dev/vda
   mount -o remount,rw /sysroot
   case $(findmnt -no FSTYPE /sysroot) in btrfs) btrfs filesystem resize max /sysroot;; xfs) xfs_growfs /sysroot;; ext4) resize2fs "$part";; esac
 fi

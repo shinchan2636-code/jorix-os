@@ -105,3 +105,10 @@
 - Graphical installer tested with a mouse and keyboard from start to finish (run 51728112242).
 - Secure Boot tested for the first time. It works, but the first start shows a blue screen where the option already selected leaves the PC unable to start, and the installer's explanation never appeared. The USB desktop now shows the steps, and the install guide has them with a way to recover (#38).
 - Final ISO: run 51758795791, tested in run 51761349905 with Secure Boot on, saved in `B:\JorixOS\iso\2026-12-25-final`.
+
+## 26 December 2026
+
+- Disk encryption tested from the graphical installer through update and rollback (run 51816586078).
+- The ISO is now built and installed in a virtual machine every week, with Secure Boot on. GitHub emails the owner if it fails.
+- Jorix Welcome: new "Back up your files" button (installs Pika Backup) and a "Coming from Windows?" guide.
+- Mistake: while trying to protect the `main` branch, a test push went through because the protection had not been saved. It added one empty commit ("protection probe") to `main`. It changes nothing and built nothing.

@@ -24,6 +24,7 @@ opens() { # name, button id, process pattern, seconds
 echo 'jorixtest ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/zz-test
 pkill -u jorixtest -f jorix-welcome.py
 
+opens backup jorix-backup 'pika-backup' 600
 opens store jorix-store '[Bb]azaar' 60
 opens webapps jorix-webapps 'webapp-manager' 60
 opens advanced jorix-advanced '/usr/share/yafti/yafti.yml' 60
@@ -31,7 +32,7 @@ opens lutris jorix-lutris '[l]utris' 90
 opens winboat jorix-winboat '/usr/lib/winboat/winboat|/usr/bin/winboat' 60
 opens steam jorix-steam 'steam' 90 150
 opens open-windows jorix-open-windows 'kdialog' 60
-for b in jorix-what-runs jorix-help; do
+for b in jorix-what-runs jorix-help jorix-from-windows; do
   url=$(button $b | grep -o 'https://[^ "]*')
   check "link-$b" test "$(curl -sL -o /dev/null -m 30 -w '%{http_code}' "$url")" = 200
 done

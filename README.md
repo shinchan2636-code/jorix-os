@@ -25,6 +25,7 @@ Jorix OS does not include Windows or macOS. No operating system can promise that
 ## Project documents
 
 - [Install guide](docs/INSTALL.md)
+- [Coming from Windows](docs/FROM-WINDOWS.md)
 - [Project plan (MoSCoW)](docs/PROJECT-PLAN.md)
 - [Checklist](docs/CHECKLIST.md)
 - [Change log](docs/CHANGELOG.md)

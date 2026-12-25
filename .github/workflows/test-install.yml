@@ -27,6 +27,18 @@ on:
         required: false
         default: false
         type: boolean
+      encrypt:
+        description: "Encrypt the disk in the graphical installer (use with live-gui-test.sh)"
+        required: false
+        default: false
+        type: boolean
+  workflow_call:
+    inputs:
+      run_id: {required: false, type: string}
+      disk_run: {required: false, type: string}
+      script: {required: false, type: string, default: live-install-test.sh}
+      secure_boot: {required: false, type: boolean, default: false}
+      encrypt: {required: false, type: boolean, default: false}
 
 jobs:
   install:
@@ -36,6 +48,7 @@ jobs:
     env:
       SECUREBOOT: ${{ inputs.secure_boot && '1' || '' }}
       LIVE_SCRIPT: tests/${{ inputs.script }}
+      ENCRYPT: ${{ inputs.encrypt && '1' || '' }}
     permissions:
       contents: read
       actions: read
@@ -69,6 +82,7 @@ jobs:
         if: ${{ !inputs.disk_run }}
         run: |
           qemu-img create -f qcow2 disk.qcow2 80G
+          if [ -n "$ENCRYPT" ]; then sed '2i ENCRYPT=1' "$LIVE_SCRIPT" > live-run.sh; LIVE_SCRIPT=live-run.sh; fi
           ISO=iso/jorix-os-live.iso MEM=11G GUEST_SCRIPT="$LIVE_SCRIPT" SERIAL=live.log MINUTES=80 bash tests/run-vm.sh
           grep -aq 'PASS install-to-disk' live.log
 
@@ -93,7 +107,7 @@ jobs:
           echo "JORIX-TEST: INFO disk from run $DISK_RUN; JORIX-TEST: DONE" > live.log
 
       - name: Boot the installed system
-        run: GUEST_SCRIPT=tests/installed-system-test.sh SERIAL=installed.log MINUTES=45 bash tests/run-vm.sh
+        run: DISK_PASSPHRASE=${ENCRYPT:+jorixtest} GUEST_SCRIPT=tests/installed-system-test.sh SERIAL=installed.log MINUTES=45 bash tests/run-vm.sh
 
       - name: What the disk says, if the boot went wrong
         if: always()
@@ -101,7 +115,8 @@ jobs:
           [ -f disk.qcow2 ] || exit 0
           sudo qemu-img convert -O raw disk.qcow2 disk.raw
           dev=$(sudo losetup -Pf --show disk.raw); mkdir -p m b
-          sudo mount -o ro,subvolid=5 "${dev}p3" m; sudo mount -o ro "${dev}p2" b
+          sudo mount -o ro,subvolid=5 "${dev}p3" m || { echo "cannot read the system partition (encrypted?)"; exit 0; }
+          sudo mount -o ro "${dev}p2" b
           sudo ls m b b/loader/entries || true
           sudo sh -c 'cat b/loader/entries/*.conf' || true
           j=$(sudo find m -type d -path '*log/journal' | head -1); echo "journal: $j"

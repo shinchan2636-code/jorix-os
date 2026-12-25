@@ -7,6 +7,14 @@ name: Build live ISO
 
 on:
   workflow_dispatch:
+    inputs:
+      test:
+        description: "Also install it in a virtual machine and test the result"
+        required: false
+        default: false
+        type: boolean
+  schedule:
+    - cron: '20 16 * * 6'  # weekly: Sunday 3:20am in Melbourne
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
@@ -67,3 +75,18 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+
+  # Weekly (and on request): go through the graphical installer with Secure Boot on, then
+  # boot, update and roll back the installed system. A failure emails the repository owner.
+  test:
+    name: Install and test
+    needs: build
+    if: ${{ github.event_name == 'schedule' || inputs.test }}
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/test-install.yml
+    with:
+      run_id: ${{ github.run_id }}
+      script: live-gui-test.sh
+      secure_boot: true
