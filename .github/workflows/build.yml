@@ -46,6 +46,16 @@ jobs:
         run: |
           just check
 
+      - name: Check the signing key is complete
+        if: github.event_name != 'pull_request'
+        env:
+          HAS_KEY: ${{ secrets.SIGNING_SECRET != '' }}
+        run: |
+          # Once PCs require the key, publishing without it would leave them unable to update.
+          if [ -f system_files/etc/pki/containers/jorix-os.pub ] && [ "$HAS_KEY" != true ]; then
+            echo "::error::jorix-os.pub is in the image but the SIGNING_SECRET repository secret is missing"; exit 1
+          fi
+
       - name: Test the Windows helper
         run: python3 tests/test_windows_helper.py --online
 
@@ -147,11 +157,16 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         env:
           DIGEST: ${{ steps.push-image.outputs.digest }}
+          COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
+          COSIGN_PASSWORD: ""
         run: |
           # https://github.com/containers/container-libs/issues/388
           # https://github.com/coreos/rpm-ostree/issues/5509
           # use old bundle format, so we can use newer cosign 3.X.X instead of 2.X.X
-          # Jorix OS: keyless signing with the workflow's GitHub identity (id-token: write above).
-          # No private key is stored anywhere.
+          # Two signatures: one with the workflow's GitHub identity, which release.yml checks, and
+          # one with the Jorix OS key, which installed PCs check (they cannot check the first kind).
+          if [ -n "$COSIGN_PRIVATE_KEY" ]; then
+            cosign sign -y --new-bundle-format=false --use-signing-config=false --key env://COSIGN_PRIVATE_KEY ${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}
+          fi
           cosign sign -y --new-bundle-format=false --use-signing-config=false ${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}
 
