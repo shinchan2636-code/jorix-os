@@ -29,7 +29,7 @@ imageref="${INSTALL_IMAGE_PAYLOAD%:*}"
 imagetag="${INSTALL_IMAGE_PAYLOAD##*:}"
 sbkey='https://github.com/ublue-os/akmods/raw/main/certs/public_key.der'
 SECUREBOOT_KEY="/usr/share/ublue-os/sb_pubkey.der"
-SECUREBOOT_DOC_URL="https://docs.bazzite.gg/sb"
+SECUREBOOT_DOC_URL="https://github.com/shinchan2636-code/jorix-os/blob/main/docs/INSTALL.md#4-the-blue-screen-secure-boot"
 SECUREBOOT_DOC_URL_QR="/usr/share/ublue-os/secure_boot_qr.png"
 
 # Bazzite anaconda profile
@@ -98,7 +98,6 @@ bootloader --append "rootflags=compress=zstd:1"
 %include /usr/share/anaconda/post-scripts/install-flatpaks.ks
 %include /usr/share/anaconda/post-scripts/restore-selinux-labels.ks
 %include /usr/share/anaconda/post-scripts/secureboot-enroll-key.ks
-%include /usr/share/anaconda/post-scripts/secureboot-docs.ks
 # Must run last because set-kargs writes a new bootversion.
 %include /usr/share/anaconda/post-scripts/set-vconsole-keymap.ks
 
@@ -133,17 +132,7 @@ echo -e "\$ENROLLMENT_PASSWORD\n\$ENROLLMENT_PASSWORD" | mokutil --import "\$SEC
 %end
 EOF
 
-cat <<EOF >>/usr/share/anaconda/post-scripts/secureboot-docs.ks
-%post --nochroot --log=/tmp/anacoda_custom_logs/secureboot-docs.log
-SECUREBOOT_KEY="$SECUREBOOT_KEY"
-SECUREBOOT_DOC_URL="$SECUREBOOT_DOC_URL"
-SECUREBOOT_DOC_URL_QR="$SECUREBOOT_DOC_URL_QR"
-
-LC_ALL=C mokutil -t "\$SECUREBOOT_KEY" | grep -q "is already in the enrollment request" && \
-    run0 --user=liveuser yad --timeout=0 --on-top --button=Ok:0 --image="\$SECUREBOOT_DOC_URL_QR" --text="<b>Secure Boot Key added:</b>\nPlease check the documentation to finish enrolling the key\n\$SECUREBOOT_DOC_URL"
-%end
-EOF
-
+# Picture used by /usr/bin/jorix-secureboot-note, which explains the blue screen.
 qrencode -o "$SECUREBOOT_DOC_URL_QR" "$SECUREBOOT_DOC_URL"
 
 # TODO (@Zeglius): Hide grub by default and set timeout to 5 seconds

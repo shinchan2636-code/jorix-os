@@ -29,8 +29,8 @@ shot gui-7-installing
 quiet=0
 for i in $(seq 1 210); do
   sleep 20
-  if pgrep -f 'yad.*Secure Boot Key' >/dev/null; then   # a person clicks OK here
-    p "SCREENSHOT gui-7b-secure-boot-note"; sleep 8; pkill -f 'yad.*Secure Boot Key'
+  if pgrep -f 'yad.*Before you restart' >/dev/null; then   # a person clicks OK here
+    p "SCREENSHOT gui-7b-secure-boot-note"; sleep 8; note=1; pkill -f 'yad.*Before you restart'
   fi
   if [ "$(lsblk -rno FSTYPE /dev/vda | grep -cE 'vfat|ext4|btrfs')" -lt 3 ] ||
      pgrep -x 'bootc|rsync|dracut|skopeo|bootupctl|mokutil|yad' -a | grep -v 'Live ISO' >/dev/null; then quiet=0; else quiet=$((quiet + 1)); fi
@@ -38,7 +38,14 @@ for i in $(seq 1 210); do
   [ $quiet -lt 9 ] || break
 done
 shot gui-8-done
+for f in /tmp/anacoda_custom_logs/secureboot*; do info "$(basename "$f" .log)" < "$f"; done
+ls /tmp/anacoda_custom_logs | tr '\n' ' ' | info custom-logs
+grep -ahiE 'mokutil|secureboot|kickstart script|scriptlet' /tmp/program.log /tmp/anaconda.log | tail -n 20 | info scripts
+mokutil --list-new --short 2>&1 | head -3 | info key-request
 tail -n 8 /tmp/anaconda.log | info anaconda-log
+if mokutil --sb-state | grep -q enabled; then   # without the note people pick the wrong option
+  if [ -n "${note:-}" ]; then p "PASS secure-boot-note"; else p "FAIL secure-boot-note"; fi
+fi
 if [ $quiet -ge 9 ]; then p "PASS install-to-disk"; else p "FAIL install-to-disk (still busy after 70 minutes)"; fi
 lsblk -o NAME,SIZE,FSTYPE,LABEL /dev/vda | info disk
 efibootmgr 2>/dev/null | grep -i jorix | info boot-entry

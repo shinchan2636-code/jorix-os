@@ -34,9 +34,22 @@ Use [Fedora Media Writer](https://fedoraproject.org/workstation/download) or Ruf
 4. In the automated tests the copy took from about 15 minutes to over 30 minutes. It can look still during that time.
 5. Restart and remove the USB stick.
 
-## 4. Secure Boot screen
+## 4. The blue screen (Secure Boot)
 
-If Secure Boot is on, a blue **MOK management** screen can appear at the first start. Choose **Enroll MOK**, **Continue**, **Yes**, then type `universalblue` and restart. If you miss it, Jorix OS may not start with Secure Boot on. This step has not been tested on a real PC yet.
+Most Windows PCs have Secure Boot on. The installer shows these steps before you restart. The first start then shows a blue screen called **Perform MOK management**. It appears once.
+
+1. Choose **Enroll MOK**. Do not choose **Continue boot**.
+2. Choose **Continue**, then **Yes**.
+3. Type `universalblue` and press Enter. Nothing shows while you type.
+4. Choose **Reboot**.
+
+**If you chose Continue boot by mistake,** Jorix OS stops with "bad shim signature". Nothing is lost. Start from the USB stick again, open the terminal (Konsole) and run:
+
+```
+sudo mokutil --import /usr/share/ublue-os/sb_pubkey.der
+```
+
+Type `universalblue` twice when it asks for a password, restart without the USB stick, and follow the steps above.
 
 ## Updates and going back
 
