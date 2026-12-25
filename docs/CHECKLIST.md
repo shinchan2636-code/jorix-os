@@ -82,7 +82,7 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] Accent colour, hostname `jorix`, support links, bootloader entry name
 - [x] Bazzite Portal and announcement pop-ups no longer auto-start
 - [x] Live welcome dialog says Jorix OS. Evidence: run 51595707174 screenshot
-- [x] Boot splash shows the Jorix logo on the installed system. Evidence: run 51694825063 screenshot
+- [ ] Boot splash shows the Jorix logo on every start (first start right; later starts showed Bazzite's logo, fix being tested)
 - [x] Login screen shows the Jorix OS wallpaper. Evidence: run 51611470655 screenshot
 - [ ] Installer (Anaconda) screens, Bazzite Portal app and `ujust` texts
 - [ ] Vector or high-resolution logo originals (current files are cropped from a 1536x1024 image)

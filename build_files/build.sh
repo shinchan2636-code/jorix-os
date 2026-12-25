@@ -111,6 +111,17 @@ find /usr/bin /usr/libexec -maxdepth 1 -name __pycache__ -newer /ctx/build.sh -e
 update-desktop-database /usr/share/applications || :
 dnf clean all
 
+### Boot splash
+# Bazzite's ready-made startup image (initramfs) carries its logo. The kernel unpacks archives
+# added at the end over the earlier ones, so add ours there instead of rebuilding everything.
+logo=usr/share/plymouth/themes/spinner/watermark.png
+for img in /usr/lib/modules/*/initramfs.img; do
+    truncate -s %4 "$img"
+    (cd / && echo "$logo" | cpio -o -H newc --quiet | gzip -9n) >> "$img"
+    # self-check: the startup image is still readable
+    lsinitrd "$img" >/dev/null
+done
+
 ### Only accept Jorix OS updates signed with the Jorix OS key
 # Active as soon as the public key is in the repository.
 if [ -f /etc/pki/containers/jorix-os.pub ]; then
