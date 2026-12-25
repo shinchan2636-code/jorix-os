@@ -36,7 +36,7 @@ Use [Fedora Media Writer](https://fedoraproject.org/workstation/download) or Ruf
 
 ## 4. The blue screen (Secure Boot)
 
-Most Windows PCs have Secure Boot on. The first start then shows a blue screen called **Perform MOK management**. It appears once.
+Most Windows PCs have Secure Boot on. The installer shows these steps before you restart. The first start then shows a blue screen called **Perform MOK management**. It appears once.
 
 1. Choose **Enroll MOK**. Do not choose **Continue boot**.
 2. Choose **Continue**, then **Yes**.

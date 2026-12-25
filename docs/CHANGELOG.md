@@ -101,3 +101,7 @@
 - Added `docs/INSTALL.md`.
 - Final ISO of the day: run 51700896630. It passed the whole install test (run 51703289001) and is saved in `B:\JorixOS\iso\2026-12-25`.
 - Boot splash: starts after the first showed Bazzite's logo, because their ready-made startup image carries it. Fixed in #35, released after the gate passed (run 51712749426), and confirmed on an installed disk (run 51717246603).
+- Serious fault found and fixed (#37): in Advanced tools, "Move to the stable update track" would have replaced Jorix OS with Bazzite and restarted without asking. Those buttons, and links to Bazzite's own support chat, are removed. `brh rebase` now stays on Jorix OS.
+- Graphical installer tested with a mouse and keyboard from start to finish (run 51728112242).
+- Secure Boot tested for the first time. It works, but the first start shows a blue screen where the option already selected leaves the PC unable to start, and the installer's explanation never appeared. The USB desktop now shows the steps, and the install guide has them with a way to recover (#38).
+- Final ISO: run 51758795791, tested in run 51761349905 with Secure Boot on, saved in `B:\JorixOS\iso\2026-12-25-final`.

@@ -23,9 +23,11 @@ Sorted by MoSCoW. Tick only when there is evidence.
 ### Must
 - [x] Live ISO built by the "Build live ISO" workflow (Titanoboa). Evidence: run 51466533604, artifact `jorix-os-live-iso`, 8.07 GB
 - [x] qcow2 VM disk image built. Evidence: run 51461972236
-- [x] ISO downloaded to `B:\JorixOS\iso\2026-12-25`; SHA-256 matches the build (`326e519d...a2ff7b0`), and this same file passed the install test (run 51703289001)
+- [x] ISO downloaded to `B:\JorixOS\iso\2026-12-25-final`; SHA-256 matches the build (`d558e901...c148377a`), and this same file passed the install test (run 51761349905)
 - [x] Virtual machine boots the ISO to the desktop (UEFI, QEMU/KVM on GitHub). Evidence: run 51527399120, screenshot at minute 4 shows the KDE desktop with "Install to Hard Drive"
-- [x] Install to a virtual disk completes and the installed system boots, logs in, updates and rolls back. Evidence: runs 51694825063 and 51703289001 (installer in text mode; the graphical installer opens but was not clicked through)
+- [x] Install to a virtual disk completes and the installed system boots, logs in, updates and rolls back. Evidence: runs 51694825063 and 51703289001 (installer in text mode)
+- [x] Graphical installer clicked through to "Successfully installed", then boots, updates and rolls back. Evidence: run 51728112242
+- [x] Secure Boot on: starts from USB, installs, explains the blue screen, key enrolled, boots. Evidence: run 51761349905. Update and rollback with Secure Boot on: run 51744258580
 - [x] "About" screen shows Jorix OS. Evidence: run 51553642710 screenshot
 - [x] Update with rollback tested. Evidence: run 51694825063
 - [ ] A Steam game played (needs a real PC with a graphics card)
@@ -82,10 +84,11 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] Accent colour, hostname `jorix`, support links, bootloader entry name
 - [x] Bazzite Portal and announcement pop-ups no longer auto-start
 - [x] Live welcome dialog says Jorix OS. Evidence: run 51595707174 screenshot
-- [x] Boot splash shows the Jorix logo after updates too. Evidence: run 51717246603 screenshots (Bazzite logo before the update, Jorix after). The 25 December ISO still shows Bazzite's logo until its first update
+- [x] Boot splash shows the Jorix logo after updates too. Evidence: run 51717246603 screenshots (Bazzite logo before the update, Jorix after).
 - [x] Login screen shows the Jorix OS wallpaper. Evidence: run 51611470655 screenshot
 - [x] Installer screens show the Jorix logo and name. Evidence: run 51703289001 screenshot
-- [ ] Bazzite Portal app and `ujust` texts
+- [x] Bazzite Portal renamed Jorix OS Tools; its buttons that would replace Jorix OS with Bazzite are removed, with a build check
+- [ ] `ujust` command-line texts still say Bazzite
 - [ ] Vector or high-resolution logo originals (current files are cropped from a 1536x1024 image)
 
 ### Should
@@ -101,7 +104,8 @@ Sorted by MoSCoW. Tick only when there is evidence.
 ### Must
 - [x] Security review by hand, 25 December 2026: no keys in the history, outside actions pinned, least permissions, Secure Boot certificate now checked against a fixed checksum. Not an independent audit
 - [ ] Signature policy shipped so installed systems verify updates (currently unverified)
-- [ ] Licence and trademark check (attribution to Bazzite / Universal Blue / Fedora)
+- [x] Credits and licences for Bazzite, Universal Blue, Fedora, WinBoat and Waydroid in the README
+- [ ] Trademark check of the name by a professional
 - [x] Install guide: `docs/INSTALL.md`
 
 ### Should
