@@ -36,4 +36,12 @@ GitHub Actions builds the image on every push to `main` and once a day. The inst
 
 ## Licence
 
-Apache 2.0, the same as the Universal Blue image template this repository started from.
+The files in this repository are Apache 2.0, the same as the Universal Blue image template they started from.
+
+Jorix OS is put together from other people's work, each under its own licence:
+
+- [Bazzite](https://github.com/ublue-os/bazzite) and [Universal Blue](https://universal-blue.org) (Apache 2.0): the base system and the live installer (`installer/LICENSE-bazzite`)
+- [Fedora Linux](https://fedoraproject.org): the packages, each under its own licence, listed on an installed system in `/usr/share/licenses`
+- [WinBoat](https://github.com/TibixDev/winboat) (MIT), [Waydroid](https://github.com/waydroid/waydroid) (GPL 3.0)
+
+Fedora, Bazzite, Windows, Android and other names belong to their owners. Steam and some drivers are not open source.
