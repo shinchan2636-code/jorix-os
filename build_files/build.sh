@@ -85,6 +85,37 @@ python3 -m py_compile /usr/libexec/jorix-welcome.py
 python3 -c "import yaml; yaml.safe_load(open('/usr/share/jorix/welcome.yml'))"
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || :
 
+### Advanced tools (Bazzite's portal)
+# Its "update track" and "verified image" buttons would replace Jorix OS with Bazzite, and its
+# chat links would send our users to Bazzite's support. Remove those and name the rest Jorix OS.
+python3 - <<'PY'
+import glob, re, yaml
+drop = {"rebase-bazzite-stable", "rebase-bazzite-testing", "verify-image",
+        "bazzite-discord", "bazzite-discourse", "reddit"}
+p = "/usr/share/yafti/yafti.yml"
+d = yaml.safe_load(open(p))
+found = {a["id"] for s in d["screens"] for a in s["actions"]}
+for s in d["screens"]:
+    s["actions"] = [a for a in s["actions"] if a["id"] not in drop]
+    for a in s["actions"]:
+        assert not re.search(r"rebase|bootc switch", str(a)), f"{a['id']} can switch to another system"
+assert "rebase-bazzite-stable" in found, "Bazzite renamed its buttons: check the list above"
+d["title"] = "Jorix OS Tools"
+yaml.safe_dump(d, open(p, "w"), sort_keys=False, allow_unicode=True, width=10000)
+# Real product names (Buddy, Docs, Updater) stay.
+for f in [p, *glob.glob("/usr/share/yafti/locale/*.yml")]:
+    t = open(f).read()
+    t = re.sub(r"(?m)^(\s*-?\s*(?:title|description|label):.*)$",
+               lambda m: re.sub(r"Bazzite Portal", "Jorix OS Tools",
+                         re.sub(r"\bBazzite\b(?! (?:Portal|Buddy|Docs|Updater))", "Jorix OS", m[1])), t)
+    yaml.safe_load(t)
+    open(f, "w").write(t)
+PY
+grep -rl 'Bazzite Portal' /usr/share/applications | xargs -r sed -i 's/Bazzite Portal/Jorix OS Tools/; s/Helps you setup Bazzite/Extra apps, hardware tweaks and troubleshooting/'
+# "brh rebase testing" on the command line must stay on Jorix OS too.
+sed -i 's|docker://ghcr.io/ublue-os/$DEFAULT_IMAGE:$target|docker://ghcr.io/shinchan2636-code/jorix-os:$target|' /usr/bin/bazzite-rollback-helper
+grep -q 'shinchan2636-code/jorix-os:$target' /usr/bin/bazzite-rollback-helper
+
 ### Windows programs: helper, WinBoat, fonts
 # Opening a .exe or .msi starts jorix-open-windows (system_files), which offers the choices.
 python3 -m py_compile /usr/bin/jorix-open-windows

@@ -83,6 +83,6 @@ screens:
         script: 'ujust update; status=$?; echo; echo "Press Enter to close..."; read -r _; exit $status'
       - id: "jorix-advanced"
         title: "Advanced tools"
-        description: "Opens the Bazzite Portal, which Jorix OS is built on: extra apps, hardware tweaks and troubleshooting."
+        description: "Extra apps, hardware tweaks and troubleshooting. These tools come from Bazzite, the project Jorix OS is built on."
         default: false
         script: "nohup setsid yafti_gtk.py /usr/share/yafti/yafti.yml >&/dev/null"

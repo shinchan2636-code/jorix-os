@@ -2,12 +2,15 @@
 # Boots disk.qcow2 (and $ISO, if set) in QEMU/KVM with UEFI, runs $GUEST_SCRIPT inside it, and
 # waits until the VM powers itself off. The guest prints "JORIX-TEST: SCREENSHOT <name>" to ask
 # for a screenshot. Scripts go in through systemd credentials, so the image is not modified.
+# SECUREBOOT=1 turns Secure Boot on with Microsoft's keys, like a normal PC.
 # Usage: ISO=... GUEST_SCRIPT=... SERIAL=... MINUTES=... tests/run-vm.sh [extra qemu args]
 set -euo pipefail
 : "${GUEST_SCRIPT:?}" "${SERIAL:=serial.log}" "${MINUTES:=75}"
 mkdir -p shots
-[ -f vars.fd ] || cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
-rm -f mon.sock qemu.pid
+CODE=/usr/share/OVMF/OVMF_CODE_4M.fd VARS=/usr/share/OVMF/OVMF_VARS_4M.fd
+if [ "${SECUREBOOT:-}" = 1 ]; then CODE=/usr/share/OVMF/OVMF_CODE_4M.secboot.fd VARS=/usr/share/OVMF/OVMF_VARS_4M.ms.fd; fi
+[ -f vars.fd ] || cp "$VARS" vars.fd
+rm -f mon.sock qmp.sock qemu.pid
 # The test runs in the same SELinux context as an administrator's shell. As a plain
 # service (initrc_t), confined tools such as Waydroid were blocked in ways a user never sees.
 UNIT=$(printf '%s\n' '[Unit]' 'Description=Jorix OS test' \
@@ -19,11 +22,12 @@ DROPIN=$(printf '%s\n' '[Unit]' 'Wants=jorix-test.service' | base64 -w0)
 MEDIA=()
 if [ -n "${ISO:-}" ]; then MEDIA=(-cdrom "$ISO" -boot d); fi
 qemu-system-x86_64 \
-  -machine q35,accel=kvm -cpu host -smp 4 -m "${MEM:-8G}" \
-  -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+  -machine q35,accel=kvm,smm=on -global driver=cfi.pflash01,property=secure,value=on -cpu host -smp 4 -m "${MEM:-8G}" \
+  -drive if=pflash,format=raw,readonly=on,file=$CODE \
   -drive if=pflash,format=raw,file=vars.fd \
   -drive file=disk.qcow2,if=virtio "${MEDIA[@]}" \
-  -vga virtio -display none \
+  -vga virtio -display none -device qemu-xhci -device usb-tablet \
+  -qmp "unix:$PWD/qmp.sock,server,nowait" \
   -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
   -serial "file:$PWD/$SERIAL" \
   -monitor "unix:$PWD/mon.sock,server,nowait" \
@@ -32,6 +36,24 @@ qemu-system-x86_64 \
   -smbios "type=11,value=io.systemd.credential.binary:jorix.test-script=$(base64 -w0 "$GUEST_SCRIPT")" \
   "$@" -daemonize -pidfile "$PWD/qemu.pid"
 hmp() { (echo "$1"; sleep 2) | socat - "unix-connect:$PWD/mon.sock" >/dev/null || true; }
+# click X Y: left click at that point of a 1280x800 screen
+click() {
+  python3 - "$1" "$2" <<'PY'
+import json, socket, sys, time
+s = socket.socket(socket.AF_UNIX); s.connect("qmp.sock"); f = s.makefile("rw")
+def cmd(name, **a):
+    f.write(json.dumps({"execute": name, "arguments": a}) + "\n"); f.flush()
+    while True:
+        r = json.loads(f.readline())
+        if "return" in r: return
+        if "error" in r: sys.exit(str(r))
+f.readline(); cmd("qmp_capabilities")
+x, y = int(sys.argv[1]) * 32767 // 1280, int(sys.argv[2]) * 32767 // 800
+cmd("input-send-event", events=[{"type": "abs", "data": {"axis": a, "value": v}} for a, v in (("x", x), ("y", y))])
+for down in (True, False):
+    time.sleep(0.2); cmd("input-send-event", events=[{"type": "btn", "data": {"button": "left", "down": down}}])
+PY
+}
 running() { kill -0 "$(cat qemu.pid 2>/dev/null)" 2>/dev/null; }
 start=$SECONDS; end=$((SECONDS + MINUTES * 60)); next=$((SECONDS + 300))
 while running && [ $SECONDS -lt $end ]; do
@@ -39,6 +61,10 @@ while running && [ $SECONDS -lt $end ]; do
   while read -r num key; do
     [ -f "shots/.key$num" ] || { touch "shots/.key$num"; hmp "sendkey $key"; }
   done < <(grep -ao 'JORIX-TEST: KEY [0-9]* [a-z0-9-]*' "$SERIAL" | awk '{print $3, $4}')
+  # "JORIX-TEST: CLICK <n> <x> <y>" clicks the mouse, once per number
+  while read -r num x y; do
+    [ -f "shots/.click$num" ] || { touch "shots/.click$num"; click "$x" "$y"; }
+  done < <(grep -ao 'JORIX-TEST: CLICK [0-9]* [0-9]* [0-9]*' "$SERIAL" | awk '{print $3, $4, $5}')
   for s in $(grep -ao 'JORIX-TEST: SCREENSHOT [a-z0-9-]*' "$SERIAL" | awk '{print $3}' | sort -u); do
     [ -f "shots/$s.ppm" ] || hmp "screendump $PWD/shots/$s.ppm"
   done
