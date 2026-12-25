@@ -98,7 +98,6 @@ bootloader --append "rootflags=compress=zstd:1"
 %include /usr/share/anaconda/post-scripts/install-flatpaks.ks
 %include /usr/share/anaconda/post-scripts/restore-selinux-labels.ks
 %include /usr/share/anaconda/post-scripts/secureboot-enroll-key.ks
-%include /usr/share/anaconda/post-scripts/secureboot-docs.ks
 # Must run last because set-kargs writes a new bootversion.
 %include /usr/share/anaconda/post-scripts/set-vconsole-keymap.ks
 
@@ -133,18 +132,7 @@ echo -e "\$ENROLLMENT_PASSWORD\n\$ENROLLMENT_PASSWORD" | mokutil --import "\$SEC
 %end
 EOF
 
-cat <<EOF >>/usr/share/anaconda/post-scripts/secureboot-docs.ks
-%post --nochroot --log=/tmp/anacoda_custom_logs/secureboot-docs.log
-SECUREBOOT_KEY="$SECUREBOOT_KEY"
-SECUREBOOT_DOC_URL="$SECUREBOOT_DOC_URL"
-SECUREBOOT_DOC_URL_QR="$SECUREBOOT_DOC_URL_QR"
-
-# Jorix OS: shown in the live desktop's own session; "run0 yad" never appeared (tests/live-gui-test.sh).
-LC_ALL=C mokutil -t "\$SECUREBOOT_KEY" | grep -q "is already in the enrollment request" && \
-    systemd-run --user -M liveuser@ --collect --quiet yad --timeout=0 --on-top --center --no-escape --title="Before you restart" --button="I have noted this":0 --image="\$SECUREBOOT_DOC_URL_QR" --text="<b>Your next start shows a blue screen. Do not choose Continue boot.</b>\n\n1. Choose <b>Enroll MOK</b>\n2. Choose <b>Continue</b>, then <b>Yes</b>\n3. Type the password <b>universalblue</b> and press Enter (nothing shows while you type)\n4. Choose <b>Reboot</b>\n\nThis happens once. It lets Secure Boot trust Jorix OS. The code opens the install guide."
-%end
-EOF
-
+# Picture used by /usr/bin/jorix-secureboot-note, which explains the blue screen.
 qrencode -o "$SECUREBOOT_DOC_URL_QR" "$SECUREBOOT_DOC_URL"
 
 # TODO (@Zeglius): Hide grub by default and set timeout to 5 seconds

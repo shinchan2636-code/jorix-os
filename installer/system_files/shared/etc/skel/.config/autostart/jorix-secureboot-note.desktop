@@ -1,0 +1,4 @@
+[Desktop Entry]
+Type=Application
+Name=Secure Boot note
+Exec=/usr/bin/jorix-secureboot-note
