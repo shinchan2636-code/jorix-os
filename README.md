@@ -24,6 +24,7 @@ Jorix OS does not include Windows or macOS. No operating system can promise that
 
 ## Project documents
 
+- [Install guide](docs/INSTALL.md)
 - [Project plan (MoSCoW)](docs/PROJECT-PLAN.md)
 - [Checklist](docs/CHECKLIST.md)
 - [Change log](docs/CHANGELOG.md)
@@ -31,7 +32,7 @@ Jorix OS does not include Windows or macOS. No operating system can promise that
 
 ## Building
 
-GitHub Actions builds the image on every push to `main` and once a day. The installer ISO is built by running the **Build disk images** workflow by hand.
+GitHub Actions builds the image on every push to `main` and once a day. The installer ISO is built by running the **Build live ISO** workflow by hand, then checked with **Test install from ISO**.
 
 ## Licence
 

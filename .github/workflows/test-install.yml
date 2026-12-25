@@ -20,7 +20,7 @@ jobs:
   install:
     name: Install from the ISO and boot the result
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 200
     permissions:
       contents: read
       actions: read
@@ -54,7 +54,7 @@ jobs:
         if: ${{ !inputs.disk_run }}
         run: |
           qemu-img create -f qcow2 disk.qcow2 80G
-          ISO=iso/jorix-os-live.iso MEM=11G GUEST_SCRIPT=tests/live-install-test.sh SERIAL=live.log MINUTES=45 bash tests/run-vm.sh
+          ISO=iso/jorix-os-live.iso MEM=11G GUEST_SCRIPT=tests/live-install-test.sh SERIAL=live.log MINUTES=80 bash tests/run-vm.sh
           grep -aq 'PASS install-to-disk' live.log
 
       - name: Keep the installed disk

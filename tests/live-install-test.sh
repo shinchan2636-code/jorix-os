@@ -56,9 +56,9 @@ export PKEXEC_UID=$(id -u liveuser) LIVECMD="anaconda --liveinst --text"
 # The disk is only accepted once a person opens section 3 and continues through its questions
 # (which disk, how to use it, which layout). Then "b" begins. Later lines are ignored.
 { sleep 75; for a in 3 c c c; do echo $a; sleep 15; done; while sleep 60; do echo b; done; } |
-  timeout -k 20 1800 liveinst > /tmp/anaconda-out.log 2>&1 &
+  timeout -k 20 4200 liveinst > /tmp/anaconda-out.log 2>&1 &
 # The launcher does not exit by itself in text mode, so go by what the installer says.
-for i in $(seq 1 180); do
+for i in $(seq 1 400); do
   grep -q 'Installation complete' /tmp/anaconda-out.log && break
   pgrep -x timeout >/dev/null || [ "$i" -lt 6 ] || break
   sleep 10

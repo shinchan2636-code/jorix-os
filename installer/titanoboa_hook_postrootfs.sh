@@ -39,7 +39,9 @@ echo "Jorix OS release $VERSION_ID ($VERSION_CODENAME)" >/etc/system-release
 
 # Secureboot Key Fetch
 mkdir -p /usr/share/ublue-os
-curl -Lo /usr/share/ublue-os/sb_pubkey.der "$sbkey"
+curl -fsSL --retry 3 -o /usr/share/ublue-os/sb_pubkey.der "$sbkey"
+# PCs are asked to trust this key, so only accept the known one (ublue-os/akmods, commit 9dfb074).
+echo "4e5c68474cb133fd8984d9599762cece9100c3e6cd8a9709aeaabd85dd9e70d1  /usr/share/ublue-os/sb_pubkey.der" | sha256sum -c -
 
 # Default Kickstart
 cat <<EOF >>/usr/share/anaconda/interactive-defaults.ks
