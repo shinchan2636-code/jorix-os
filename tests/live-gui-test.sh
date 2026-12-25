@@ -38,6 +38,10 @@ for i in $(seq 1 210); do
   [ $quiet -lt 9 ] || break
 done
 shot gui-8-done
+for f in /tmp/anacoda_custom_logs/secureboot*; do info "$(basename "$f" .log)" < "$f"; done
+ls /tmp/anacoda_custom_logs | tr '\n' ' ' | info custom-logs
+grep -ahiE 'mokutil|secureboot|kickstart script|scriptlet' /tmp/program.log /tmp/anaconda.log | tail -n 20 | info scripts
+mokutil --list-new --short 2>&1 | head -3 | info key-request
 tail -n 8 /tmp/anaconda.log | info anaconda-log
 if [ $quiet -ge 9 ]; then p "PASS install-to-disk"; else p "FAIL install-to-disk (still busy after 70 minutes)"; fi
 lsblk -o NAME,SIZE,FSTYPE,LABEL /dev/vda | info disk

@@ -80,8 +80,8 @@ while running && [ $SECONDS -lt $end ]; do
     for t in 4 8 12 20 60 120 300; do
       [ $((SECONDS - start)) -lt $t ] || [ -f "shots/silent-$t.ppm" ] || hmp "screendump $PWD/shots/silent-$t.ppm"
     done
-    if [ $((SECONDS - start)) -ge 70 ] && [ ! -f shots/.enter ]; then touch shots/.enter; hmp "sendkey ret"; hmp "screendump $PWD/shots/enter-1.ppm"; sleep 3; hmp "screendump $PWD/shots/enter-2.ppm"; fi
-    [ $((SECONDS - start)) -lt 200 ] || { echo "The VM said nothing for 15 minutes"; break; }
+    if [ -z "${ISO:-}" ] && [ $((SECONDS - start)) -ge 70 ] && [ ! -f shots/.enter ]; then touch shots/.enter; hmp "sendkey ret"; hmp "screendump $PWD/shots/enter-1.ppm"; sleep 3; hmp "screendump $PWD/shots/enter-2.ppm"; fi
+    [ $((SECONDS - start)) -lt 900 ] || { echo "The VM said nothing for 15 minutes"; break; }
   fi
   if [ $SECONDS -ge $next ]; then
     next=$((SECONDS + 300)); grep -a 'JORIX-TEST' "$SERIAL" | tail -2 || true
