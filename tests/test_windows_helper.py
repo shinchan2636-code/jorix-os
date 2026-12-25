@@ -20,6 +20,9 @@ with tempfile.TemporaryDirectory() as t:
     h.add_to_menu(d / "7-Zip File Manager.lnk")
     text = (h.MENU / "jorix-windows-7-zip-file-manager.desktop").read_text()
     assert f'--run "{d}/7-Zip File Manager.lnk"' in text, text
+    log = Path(t) / "windows.log"
+    log.write_text("FileNotFoundError: Environment variable not set or is empty: PROTONPATH\n"); assert h.no_proton(log)
+    log.write_text("wine: Unhandled page fault\n"); assert not h.no_proton(log)
 assert h.desktop_quote('a"$b%') == '"a\\\\"\\\\$b%%"'
 
 if "--online" in sys.argv:
