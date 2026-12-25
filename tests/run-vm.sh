@@ -42,6 +42,13 @@ while running && [ $SECONDS -lt $end ]; do
   for s in $(grep -ao 'JORIX-TEST: SCREENSHOT [a-z0-9-]*' "$SERIAL" | awk '{print $3}' | sort -u); do
     [ -f "shots/$s.ppm" ] || hmp "screendump $PWD/shots/$s.ppm"
   done
+  # After the first restart, catch the boot splash.
+  if grep -aq 'JORIX-TEST: REBOOT' "$SERIAL" 2>/dev/null; then
+    : "${restarted:=$SECONDS}"
+    for t in 15 25 35; do
+      [ $((SECONDS - restarted)) -lt $t ] || [ -f "shots/restart-$t.ppm" ] || hmp "screendump $PWD/shots/restart-$t.ppm"
+    done
+  fi
   # Nothing heard yet: show what is on the screen, and give up after 15 minutes.
   if ! grep -aq 'JORIX-TEST' "$SERIAL" 2>/dev/null; then
     for t in 20 60 120 300; do
