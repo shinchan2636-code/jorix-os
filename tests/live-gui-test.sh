@@ -24,6 +24,23 @@ click 620 356; key j o r i x t e s t
 click 620 462; key j o r i x t e s t
 shot gui-5-account;  next
 shot gui-6-review;   next
-shot gui-7-confirm
+shot gui-7-installing
+# Installing. It is over when the disk is prepared and nothing has worked on it for 3 minutes.
+quiet=0
+for i in $(seq 1 210); do
+  sleep 20
+  if pgrep -f 'yad.*Secure Boot Key' >/dev/null; then   # a person clicks OK here
+    p "SCREENSHOT gui-7b-secure-boot-note"; sleep 8; pkill -f 'yad.*Secure Boot Key'
+  fi
+  if [ "$(lsblk -rno FSTYPE /dev/vda | grep -cE 'vfat|ext4|btrfs')" -lt 3 ] ||
+     pgrep -x 'bootc|rsync|dracut|skopeo|bootupctl|mokutil|yad' -a | grep -v 'Live ISO' >/dev/null; then quiet=0; else quiet=$((quiet + 1)); fi
+  [ $((i % 9)) != 0 ] || p "INFO minute $((i / 3)) quiet=$quiet $(df -h --output=used /mnt/sysimage 2>/dev/null | tail -1)"
+  [ $quiet -lt 9 ] || break
+done
+shot gui-8-done
+tail -n 8 /tmp/anaconda.log | info anaconda-log
+if [ $quiet -ge 9 ]; then p "PASS install-to-disk"; else p "FAIL install-to-disk (still busy after 70 minutes)"; fi
+lsblk -o NAME,SIZE,FSTYPE,LABEL /dev/vda | info disk
+efibootmgr 2>/dev/null | grep -i jorix | info boot-entry
 p "DONE"
 systemctl poweroff
