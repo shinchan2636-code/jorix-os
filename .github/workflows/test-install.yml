@@ -21,7 +21,7 @@ on:
         required: false
         default: live-install-test.sh
         type: choice
-        options: [live-install-test.sh, live-gui-test.sh, live-note-test.sh]
+        options: [live-install-test.sh, live-gui-test.sh]
       secure_boot:
         description: "Turn Secure Boot on"
         required: false
