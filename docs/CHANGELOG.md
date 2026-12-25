@@ -99,3 +99,5 @@
 - Installed PCs can require updates signed with a Jorix OS key. It switches on when the owner's public key is added. Correction: the first signing method (keyless) cannot be checked by installed PCs.
 - Security review by hand. Found and fixed: the installer downloaded the Secure Boot certificate without checking it.
 - Added `docs/INSTALL.md`.
+- Final ISO of the day: run 51700896630. It passed the whole install test (run 51703289001) and is saved in `B:\JorixOS\iso\2026-12-25`.
+- Boot splash: starts after the first showed Bazzite's logo, because their ready-made startup image carries it. Fixed in #35, released after the gate passed (run 51712749426), and confirmed on an installed disk (run 51717246603).
