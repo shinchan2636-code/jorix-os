@@ -18,7 +18,12 @@ shot gui-1-welcome;  next
 shot gui-2-date;     next
 shot gui-3-method;   next
 shot gui-4-storage;  next
+click 640 226; key o w n e r
+click 640 288; key ctrl-a o w n e r
+click 620 356; key j o r i x t e s t
+click 620 462; key j o r i x t e s t
 shot gui-5-account;  next
-shot gui-6-review
+shot gui-6-review;   next
+shot gui-7-confirm
 p "DONE"
 systemctl poweroff
