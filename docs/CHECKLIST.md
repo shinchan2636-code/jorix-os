@@ -25,9 +25,10 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] qcow2 VM disk image built. Evidence: run 51461972236
 - [x] ISO downloaded to `B:\JorixOS\iso`; SHA-256 matches the build (`e1c90357...5028da`)
 - [x] Virtual machine boots the ISO to the desktop (UEFI, QEMU/KVM on GitHub). Evidence: run 51527399120, screenshot at minute 4 shows the KDE desktop with "Install to Hard Drive"
-- [ ] Install to a virtual disk completes and the installed system boots
-- [ ] "About" screen shows Jorix OS
-- [ ] A Linux app, a Steam/Proton game and an update with rollback tested
+- [x] Install to a virtual disk completes and the installed system boots, logs in, updates and rolls back. Evidence: run 51694825063 (installer in text mode; the graphical installer opens but was not clicked through)
+- [x] "About" screen shows Jorix OS. Evidence: run 51553642710 screenshot
+- [x] Update with rollback tested. Evidence: run 51694825063
+- [ ] A Steam game played (needs a real PC with a graphics card)
 
 ### Should
 - [ ] Waydroid tested (also check Nvidia graphics)
@@ -81,15 +82,15 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] Accent colour, hostname `jorix`, support links, bootloader entry name
 - [x] Bazzite Portal and announcement pop-ups no longer auto-start
 - [x] Live welcome dialog says Jorix OS. Evidence: run 51595707174 screenshot
-- [ ] Boot splash on the installed system (file replaced; initramfs not regenerated)
+- [x] Boot splash shows the Jorix logo on the installed system. Evidence: run 51694825063 screenshot
 - [x] Login screen shows the Jorix OS wallpaper. Evidence: run 51611470655 screenshot
 - [ ] Installer (Anaconda) screens, Bazzite Portal app and `ujust` texts
 - [ ] Vector or high-resolution logo originals (current files are cropped from a 1536x1024 image)
 
 ### Should
-- [ ] Waydroid first-boot setup
+- [x] Waydroid first-boot setup (opt-in button)
 - [ ] WinBoat preinstalled and tested with one business app
-- [ ] Welcome screen
+- [x] Welcome screen
 
 ### Could
 - [ ] Darling, labelled experimental
@@ -97,10 +98,10 @@ Sorted by MoSCoW. Tick only when there is evidence.
 ## Phase 4: release
 
 ### Must
-- [ ] Security review (no keys in the repository, signing verified)
+- [x] Security review by hand, 25 December 2026: no keys in the history, outside actions pinned, least permissions, Secure Boot certificate now checked against a fixed checksum. Not an independent audit
 - [ ] Signature policy shipped so installed systems verify updates (currently unverified)
 - [ ] Licence and trademark check (attribution to Bazzite / Universal Blue / Fedora)
-- [ ] Install guide
+- [x] Install guide: `docs/INSTALL.md`
 
 ### Should
 - [ ] Download page

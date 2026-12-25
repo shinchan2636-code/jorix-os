@@ -89,3 +89,13 @@
 - Install to disk not tested; only the live boot is proven.
 - Signing changed to keyless (Sigstore, using the workflow's GitHub identity), so no private key or repository secret is needed. Not proven until the first published build passes.
 - Nothing has been published or booted yet.
+
+## 25 December 2026
+
+- Install-from-ISO test works from start to finish (run 51694825063): installs to a blank disk, removes the ISO, boots, logs in, updates from the live server, rolls back.
+- Correction: an earlier install result was reported as a pass by mistake. The installer had quit and the disk was empty. The test now also checks the disk itself.
+- Causes fixed along the way, all in the test: the live installer only accepts the disk after a person opens that section; its launcher does not close by itself in text mode; a text-mode install turns the desktop off; slow machines need more than 30 minutes.
+- The PC's boot menu entry and the boot repair tool now say Jorix OS instead of Bazzite.
+- Installed PCs can require updates signed with a Jorix OS key. It switches on when the owner's public key is added. Correction: the first signing method (keyless) cannot be checked by installed PCs.
+- Security review by hand. Found and fixed: the installer downloaded the Secure Boot certificate without checking it.
+- Added `docs/INSTALL.md`.
