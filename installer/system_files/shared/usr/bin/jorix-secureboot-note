@@ -1,7 +1,7 @@
 #!/bin/bash
 # Live USB: once the installer has asked Secure Boot to trust the Jorix OS key, explain the blue
 # screen that follows. Started with the live desktop, because the installer cannot open windows.
-until LC_ALL=C mokutil -t /usr/share/ublue-os/sb_pubkey.der | grep -q "is already in the enrollment request"; do sleep 5; done
+until LC_ALL=C sudo mokutil -t /usr/share/ublue-os/sb_pubkey.der | grep -q "is already in the enrollment request"; do sleep 5; done
 exec yad --timeout=0 --on-top --center --no-escape --title="Before you restart" \
   --button="I have noted this":0 --image=/usr/share/ublue-os/secure_boot_qr.png \
   --text="<b>Your next start shows a blue screen. Do not choose Continue boot.</b>
