@@ -15,6 +15,16 @@ screens:
         description: "Install apps such as browsers, office suites, chat and media players with one click."
         default: false
         script: "nohup setsid gtk4-launch io.github.kolunmi.Bazaar >&/dev/null"
+      - id: "jorix-from-windows"
+        title: "Coming from Windows?"
+        description: "A short guide: moving your files, OneDrive, Office, printers and where to find things."
+        default: false
+        script: "xdg-open https://github.com/shinchan2636-code/jorix-os/blob/main/docs/FROM-WINDOWS.md"
+      - id: "jorix-backup"
+        title: "Back up your files"
+        description: "Installs Pika Backup and opens it. Choose an external drive and how often. Going back to an older version of Jorix OS does not bring back your own files, so keep a backup."
+        default: false
+        script: 'flatpak info org.gnome.World.PikaBackup >/dev/null 2>&1 || flatpak install -y flathub org.gnome.World.PikaBackup || { echo; echo "Could not install Pika Backup. Check the internet connection. Press Enter to close..."; read -r _; exit 1; }; nohup setsid flatpak run org.gnome.World.PikaBackup >&/dev/null'
       - id: "jorix-help"
         title: "Ask for help or report a problem"
         description: "Opens the Jorix OS support page in your browser."

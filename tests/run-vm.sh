@@ -3,6 +3,7 @@
 # waits until the VM powers itself off. The guest prints "JORIX-TEST: SCREENSHOT <name>" to ask
 # for a screenshot. Scripts go in through systemd credentials, so the image is not modified.
 # SECUREBOOT=1 turns Secure Boot on with Microsoft's keys, like a normal PC.
+# DISK_PASSPHRASE=... types it at the unlock screen of an encrypted disk, at every start.
 # Usage: ISO=... GUEST_SCRIPT=... SERIAL=... MINUTES=... tests/run-vm.sh [extra qemu args]
 set -euo pipefail
 : "${GUEST_SCRIPT:?}" "${SERIAL:=serial.log}" "${MINUTES:=75}"
@@ -68,6 +69,16 @@ while running && [ $SECONDS -lt $end ]; do
   for s in $(grep -ao 'JORIX-TEST: SCREENSHOT [a-z0-9-]*' "$SERIAL" | awk '{print $3}' | sort -u); do
     [ -f "shots/$s.ppm" ] || hmp "screendump $PWD/shots/$s.ppm"
   done
+  # Encrypted disk: a start is waiting to be unlocked while the guest has announced fewer boots
+  # than there were starts. Type the passphrase 35 seconds into a start, then every 90 seconds.
+  if [ -n "${DISK_PASSPHRASE:-}" ] && [ -z "${ISO:-}" ]; then
+    starts=$((1 + $(grep -ac 'JORIX-TEST: REBOOT' "$SERIAL" 2>/dev/null || true)))
+    if [ "$starts" != "${seen_starts:-0}" ]; then seen_starts=$starts; try_at=$((SECONDS + 35)); fi
+    if [ "$(grep -ac 'JORIX-TEST: BOOT [0-9]' "$SERIAL" 2>/dev/null || true)" -lt "$starts" ] && [ $SECONDS -ge "$try_at" ]; then
+      try_at=$((SECONDS + 90)); hmp "screendump $PWD/shots/unlock-$starts.ppm"
+      for k in $(grep -o . <<<"$DISK_PASSPHRASE") ret; do hmp "sendkey $k"; done
+    fi
+  fi
   # After the first restart, catch the boot splash.
   if grep -aq 'JORIX-TEST: REBOOT' "$SERIAL" 2>/dev/null; then
     : "${restarted:=$SECONDS}"
