@@ -7,7 +7,7 @@ or a real Windows through WinBoat. Nothing runs until the user picks something.
   jorix-open-windows [FILE]                  show the choices (asks for a file if none given)
   jorix-open-windows --run FILE [ARGS...]    run with Proton straight away (menu entries use this)
 """
-import json, os, re, subprocess, sys
+import json, os, re, subprocess, sys, time
 from pathlib import Path
 
 TITLE = "Open a Windows program"
@@ -15,6 +15,8 @@ KNOWN = Path("/usr/share/jorix/windows-apps.json")
 DATA = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
 PREFIX = DATA / "jorix/windows"
 MENU = DATA / "applications"
+# What umu-run prints when it could not download Proton (no internet, or the download site refused).
+NO_PROTON = "Environment variable not set or is empty: PROTONPATH"
 
 
 def dialog(*args):
@@ -63,12 +65,20 @@ def run_with_proton(path, args=()):
     else:
         cmd = ["umu-run", str(path), *args]
     log = PREFIX.parent / "windows.log"
-    with open(log, "w") as out:
-        code = subprocess.run(cmd, env=env, cwd=path.parent, stdout=out, stderr=subprocess.STDOUT).returncode
+    for wait in (30, 0):   # the Proton download sometimes fails: try once more
+        with open(log, "w") as out:
+            code = subprocess.run(cmd, env=env, cwd=path.parent, stdout=out, stderr=subprocess.STDOUT).returncode
+        if not (code and no_proton(log)):
+            break
+        time.sleep(wait)
     new = shortcuts() - before
     for link in new:
         add_to_menu(link)
     return code, sorted(p.stem for p in new), log
+
+
+def no_proton(log):
+    return NO_PROTON in log.read_text(errors="replace")
 
 
 def install_flatpak(app):
@@ -125,6 +135,9 @@ def main(argv):
         code, added, log = run_with_proton(path)
         if added:
             dialog("--msgbox", "Added to your app menu: " + ", ".join(added))
+        elif code and no_proton(log):
+            dialog("--sorry", "Jorix OS could not download Proton, which runs Windows programs. "
+                   "Check the internet connection and try again in a few minutes.")
         elif code:
             dialog("--sorry", f"{path.name} stopped with an error, so it may not work with Proton. "
                    f"You can try WinBoat instead.\n\nDetails: {log}")

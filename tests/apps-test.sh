@@ -59,6 +59,7 @@ runuser -u jorixtest -- curl -fsSL -o /home/jorixtest/7z.exe https://www.7-zip.o
 u 'jorix-open-windows --run ~/7z.exe /S; echo $? > ~/proton-exit'
 wait_for 900 test -s /home/jorixtest/proton-exit
 p "INFO proton-exit $(cat /home/jorixtest/proton-exit 2>&1)"
+grep -m3 -iE 'http|rate limit|error|timed out' /home/jorixtest/.local/share/jorix/windows.log 2>&1 | cut -c1-200 | info proton-why
 tail -n 6 /home/jorixtest/.local/share/jorix/windows.log 2>&1 | cut -c1-200 | info proton-log
 entry=$(ls /home/jorixtest/.local/share/applications/jorix-windows-*.desktop 2>/dev/null | head -1)
 p "INFO menu-entry $entry"
