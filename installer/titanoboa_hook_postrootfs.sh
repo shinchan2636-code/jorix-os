@@ -29,7 +29,7 @@ imageref="${INSTALL_IMAGE_PAYLOAD%:*}"
 imagetag="${INSTALL_IMAGE_PAYLOAD##*:}"
 sbkey='https://github.com/ublue-os/akmods/raw/main/certs/public_key.der'
 SECUREBOOT_KEY="/usr/share/ublue-os/sb_pubkey.der"
-SECUREBOOT_DOC_URL="https://docs.bazzite.gg/sb"
+SECUREBOOT_DOC_URL="https://github.com/shinchan2636-code/jorix-os/blob/main/docs/INSTALL.md#4-the-blue-screen-secure-boot"
 SECUREBOOT_DOC_URL_QR="/usr/share/ublue-os/secure_boot_qr.png"
 
 # Bazzite anaconda profile
@@ -139,8 +139,9 @@ SECUREBOOT_KEY="$SECUREBOOT_KEY"
 SECUREBOOT_DOC_URL="$SECUREBOOT_DOC_URL"
 SECUREBOOT_DOC_URL_QR="$SECUREBOOT_DOC_URL_QR"
 
+# Jorix OS: shown in the live desktop's own session; "run0 yad" never appeared (tests/live-gui-test.sh).
 LC_ALL=C mokutil -t "\$SECUREBOOT_KEY" | grep -q "is already in the enrollment request" && \
-    run0 --user=liveuser yad --timeout=0 --on-top --button=Ok:0 --image="\$SECUREBOOT_DOC_URL_QR" --text="<b>Secure Boot Key added:</b>\nPlease check the documentation to finish enrolling the key\n\$SECUREBOOT_DOC_URL"
+    systemd-run --user -M liveuser@ --collect --quiet yad --timeout=0 --on-top --center --no-escape --title="Before you restart" --button="I have noted this":0 --image="\$SECUREBOOT_DOC_URL_QR" --text="<b>Your next start shows a blue screen. Do not choose Continue boot.</b>\n\n1. Choose <b>Enroll MOK</b>\n2. Choose <b>Continue</b>, then <b>Yes</b>\n3. Type the password <b>universalblue</b> and press Enter (nothing shows while you type)\n4. Choose <b>Reboot</b>\n\nThis happens once. It lets Secure Boot trust Jorix OS. The code opens the install guide."
 %end
 EOF
 

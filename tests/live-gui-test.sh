@@ -29,8 +29,8 @@ shot gui-7-installing
 quiet=0
 for i in $(seq 1 210); do
   sleep 20
-  if pgrep -f 'yad.*Secure Boot Key' >/dev/null; then   # a person clicks OK here
-    p "SCREENSHOT gui-7b-secure-boot-note"; sleep 8; pkill -f 'yad.*Secure Boot Key'
+  if pgrep -f 'yad.*Before you restart' >/dev/null; then   # a person clicks OK here
+    p "SCREENSHOT gui-7b-secure-boot-note"; sleep 8; p "PASS secure-boot-note"; pkill -f 'yad.*Before you restart'
   fi
   if [ "$(lsblk -rno FSTYPE /dev/vda | grep -cE 'vfat|ext4|btrfs')" -lt 3 ] ||
      pgrep -x 'bootc|rsync|dracut|skopeo|bootupctl|mokutil|yad' -a | grep -v 'Live ISO' >/dev/null; then quiet=0; else quiet=$((quiet + 1)); fi
