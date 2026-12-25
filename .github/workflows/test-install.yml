@@ -89,6 +89,7 @@ jobs:
           DISK_RUN: ${{ inputs.disk_run }}
         run: |
           gh run download "$DISK_RUN" --repo "$GITHUB_REPOSITORY" --name installed-disk
+          pip install -q virt-firmware && virt-fw-vars --input vars.fd --print 2>&1 | grep -iE 'mok|secure|boot0' || true
           # stands in for the install log of that run
           echo "JORIX-TEST: INFO disk from run $DISK_RUN; JORIX-TEST: DONE" > live.log
 

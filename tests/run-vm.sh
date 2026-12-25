@@ -77,10 +77,11 @@ while running && [ $SECONDS -lt $end ]; do
   fi
   # Nothing heard yet: show what is on the screen, and give up after 15 minutes.
   if ! grep -aq 'JORIX-TEST' "$SERIAL" 2>/dev/null; then
-    for t in 20 60 120 300; do
+    for t in 4 8 12 20 60 120 300; do
       [ $((SECONDS - start)) -lt $t ] || [ -f "shots/silent-$t.ppm" ] || hmp "screendump $PWD/shots/silent-$t.ppm"
     done
-    [ $((SECONDS - start)) -lt 900 ] || { echo "The VM said nothing for 15 minutes"; break; }
+    if [ $((SECONDS - start)) -ge 70 ] && [ ! -f shots/.enter ]; then touch shots/.enter; hmp "sendkey ret"; hmp "screendump $PWD/shots/enter-1.ppm"; sleep 3; hmp "screendump $PWD/shots/enter-2.ppm"; fi
+    [ $((SECONDS - start)) -lt 200 ] || { echo "The VM said nothing for 15 minutes"; break; }
   fi
   if [ $SECONDS -ge $next ]; then
     next=$((SECONDS + 300)); grep -a 'JORIX-TEST' "$SERIAL" | tail -2 || true
