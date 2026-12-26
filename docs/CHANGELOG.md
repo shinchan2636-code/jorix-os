@@ -115,3 +115,9 @@
 - The weekly chain was run once by hand and passed (run 51862034803).
 - Fault found by the button test: the first Windows program failed twice because Proton could not be downloaded, and the helper wrongly blamed the program. The download asks GitHub's API, which allows 60 requests an hour per internet connection; that is the likely cause but it was not proven. The helper now downloads Proton directly when that happens, checks its checksum, and runs again. The test blocks the API to prove this route every time (run 51874999823).
 - "Back up your files" tested: Pika Backup installs and opens (run 51874999823).
+- New Nvidia version, `jorix-os-nvidia-open`, for GTX 16 series and RTX cards. Built daily with its own release gate, so a driver problem cannot hold back the standard version (#43, run 51882809018).
+- Fault fixed: the live USB should warn when a PC's Nvidia card needs another version, but it looked for Bazzite's image name and so never ran. It now names the right version, or says the card is not supported.
+- Fault fixed: for VS Code, the software store suggested moving to "Bazzite DX", which would have replaced Jorix OS. Removed.
+- Bazzite's wording in the terminal greeting, `ujust` messages and store notes is now Jorix OS, and help links no longer go to Bazzite's volunteers.
+- Installers of the day, both tested with Secure Boot on: standard run 51888213465, Nvidia run 51892211907. Saved in `B:\JorixOS\iso\2026-12-26`.
+- The first Nvidia installer build failed on a driver swap Bazzite does for its live USB. Both our USBs now run the same standard live desktop, and only the system they install differs.
