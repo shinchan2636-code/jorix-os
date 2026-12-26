@@ -124,3 +124,4 @@
 - New test, `tests/signing-test.sh`: proves the signing rule on an installed system before it is switched on for everyone, because a mistake there could stop every PC from updating (run 51916666314).
 - `main` is now protected on GitHub.
 - `create-signing-key.ps1` had a fault: Windows PowerShell cannot pass an empty password, so it would have asked for one and the updates would then have failed to sign. Fixed, and tested on Windows with a throwaway key (run 51919024867). Nobody had run the faulty version.
+- New test, `tests/everyday-test.sh`, for promises in the guides that were never tested: automatic updates, security settings, Windows drives, printing and sound. All passed (run 51922945060).
