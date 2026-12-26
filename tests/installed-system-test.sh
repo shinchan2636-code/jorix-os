@@ -54,6 +54,14 @@ for c in podman flatpak distrobox steam waydroid lutris; do
   check "has-$c" command -v "$c"
 done
 
+modinfo -n ntfs3 exfat 2>&1 | info windows-drives
+if bootc status --booted --format json | grep -q 'jorix-os-nvidia'; then
+  # No Nvidia card in the test machine: check the driver is there for this kernel, not that it draws.
+  check nvidia-driver modinfo nvidia nvidia-drm
+  check nvidia-tools command -v nvidia-smi
+  p "INFO nvidia-version $(modinfo -F version nvidia) signer=$(modinfo -F signer nvidia)"
+fi
+
 bootc status 2>&1 | info bootc
 
 if [ "$n" = 3 ]; then

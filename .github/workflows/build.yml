@@ -12,9 +12,15 @@ on:
     paths-ignore:
       - '**/README.md'
   workflow_dispatch:
+  workflow_call:   # nvidia.yml builds the Nvidia version with this
+    inputs:
+      image: {required: true, type: string}
+      base: {required: true, type: string}
 
 env:
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"  # do not edit
+  IMAGE_NAME: ${{ inputs.image || 'jorix-os' }}
+  BASE_IMAGE: ${{ inputs.base || 'ghcr.io/ublue-os/bazzite:stable' }}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}-${{ inputs.brand_name}}-${{ inputs.stream_name }}

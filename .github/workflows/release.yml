@@ -12,18 +12,21 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+  workflow_call:   # nvidia.yml releases the Nvidia version with this
+    inputs:
+      image: {required: true, type: string}
 
 concurrency:
-  group: release-gate
+  group: release-gate-${{ inputs.image }}
   cancel-in-progress: false
 
 env:
-  IMAGE: ghcr.io/shinchan2636-code/jorix-os
+  IMAGE: ghcr.io/shinchan2636-code/${{ inputs.image || 'jorix-os' }}
 
 jobs:
   candidate:
     name: Pick and verify the candidate
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    if: inputs.image != '' || github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -43,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           new=$(skopeo inspect --no-tags --format '{{.Digest}}' "docker://$IMAGE:testing")
-          cur=$(skopeo inspect --no-tags --format '{{.Digest}}' "docker://$IMAGE:latest")
+          cur=$(skopeo inspect --no-tags --format '{{.Digest}}' "docker://$IMAGE:latest" || echo "none yet")
           echo "testing: $new"
           echo "latest:  $cur"
           cosign verify --new-bundle-format=false \
@@ -60,6 +63,7 @@ jobs:
           if [ "$new" = "$cur" ]; then echo "needed=false"; else echo "needed=true"; fi >> "$GITHUB_OUTPUT"
 
   disk:
+    # Always the standard version. For the Nvidia version this also proves that a PC can move to it.
     name: Install the current version
     needs: candidate
     if: needs.candidate.outputs.needed == 'true'

@@ -8,6 +8,12 @@ name: Build live ISO
 on:
   workflow_dispatch:
     inputs:
+      image:
+        description: "Which version to build"
+        required: false
+        default: jorix-os
+        type: choice
+        options: [jorix-os, jorix-os-nvidia-open]
       test:
         description: "Also install it in a virtual machine and test the result"
         required: false
@@ -17,7 +23,7 @@ on:
     - cron: '20 16 * * 6'  # weekly: Sunday 3:20am in Melbourne
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.ref || github.run_id }}-${{ inputs.image }}
   cancel-in-progress: true
 
 jobs:
@@ -39,9 +45,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Build installer image
+        env:
+          NAME: ${{ inputs.image || 'jorix-os' }}
         run: |
           set -euxo pipefail
-          IMAGE="ghcr.io/shinchan2636-code/jorix-os:latest"
+          IMAGE="ghcr.io/shinchan2636-code/$NAME:latest"
           sudo podman build \
             --cap-add sys_admin \
             --security-opt label=disable \
@@ -60,11 +68,12 @@ jobs:
       - name: Rename and checksum
         env:
           ISO: ${{ steps.iso.outputs.iso-dest }}
+          NAME: ${{ inputs.image || 'jorix-os' }}
         run: |
           set -euxo pipefail
           mkdir -p output
-          mv "$ISO" output/jorix-os-live.iso
-          (cd output && sha256sum jorix-os-live.iso | tee jorix-os-live.iso-CHECKSUM)
+          mv "$ISO" "output/$NAME-live.iso"
+          (cd output && sha256sum "$NAME-live.iso" | tee "$NAME-live.iso-CHECKSUM")
           ls -lh output
 
       - name: Upload ISO
