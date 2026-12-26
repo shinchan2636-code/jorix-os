@@ -11,6 +11,7 @@ cosign generate-key-pair --output-key-prefix bad >/dev/null 2>&1
 check keys-made test -s good.pub -a -s bad.key
 
 # A local copy of the Nvidia version, without signatures, answering to its real name.
+mkdir -p /var/tmp/reg
 podman run -d --name reg --network host -v /var/tmp/reg:/var/lib/registry:Z docker.io/library/registry:2 2>&1 | tail -1 | info registry
 sleep 5
 skopeo copy --remove-signatures --preserve-digests --dest-tls-verify=false "docker://$name:latest" docker://localhost:5000/nv:latest 2>&1 | tail -2 | info copy
