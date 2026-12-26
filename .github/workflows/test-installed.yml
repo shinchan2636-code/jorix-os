@@ -13,10 +13,16 @@ on:
         required: true
         type: string
       apps:
-        description: "Also test the Jorix Welcome buttons, Android and Windows programs (slow)"
+        description: "Also run the extra test chosen below"
         required: false
         default: false
         type: boolean
+      extra:
+        description: "apps-test.sh: Welcome buttons, Android, Windows programs. signing-test.sh: PCs refuse unsigned updates"
+        required: false
+        default: apps-test.sh
+        type: choice
+        options: [apps-test.sh, signing-test.sh]
       candidate:
         description: "Image to update to and test, e.g. ghcr.io/shinchan2636-code/jorix-os:testing"
         required: false
@@ -80,11 +86,15 @@ jobs:
       - name: Boot and run the tests
         env:
           APPS: ${{ inputs.apps }}
+          EXTRA_TEST: ${{ inputs.extra || 'apps-test.sh' }}
           CANDIDATE: ${{ inputs.candidate }}
         run: |
           set -euo pipefail
           EXTRA=()
-          if [ "$APPS" = "true" ]; then EXTRA+=(-smbios "type=11,value=io.systemd.credential.binary:jorix.test-apps=$(base64 -w0 tests/apps-test.sh)"); fi
+          # signing-test.sh uses the very rule that build.sh puts on PCs
+          { echo 'signing_rule() {'; sed -n '/^if \[ -f \/etc\/pki\/containers\/jorix-os.pub/,/^fi/p' build_files/build.sh; echo '}'; cat "tests/$EXTRA_TEST"; } > extra.sh
+          bash -n extra.sh
+          if [ "$APPS" = "true" ]; then EXTRA+=(-smbios "type=11,value=io.systemd.credential.binary:jorix.test-apps=$(base64 -w0 extra.sh)"); fi
           if [ -n "$CANDIDATE" ]; then EXTRA+=(-smbios "type=11,value=io.systemd.credential:jorix.test-candidate=$CANDIDATE"); fi
           GUEST_SCRIPT=tests/installed-system-test.sh MINUTES=90 bash tests/run-vm.sh "${EXTRA[@]}"
 

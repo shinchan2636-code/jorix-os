@@ -121,3 +121,4 @@
 - Bazzite's wording in the terminal greeting, `ujust` messages and store notes is now Jorix OS, and help links no longer go to Bazzite's volunteers.
 - Installers of the day, both tested with Secure Boot on: standard run 51888213465, Nvidia run 51892211907. Saved in `B:\JorixOS\iso\2026-12-26`.
 - The first Nvidia installer build failed on a driver swap Bazzite does for its live USB. Both our USBs now run the same standard live desktop, and only the system they install differs.
+- New test, `tests/signing-test.sh`: proves the signing rule on an installed system before it is switched on for everyone, because a mistake there could stop every PC from updating (run 51916666314).
