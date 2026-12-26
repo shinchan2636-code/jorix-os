@@ -88,6 +88,7 @@ if [ "$n" = 2 ] || [ -z "$candidate" ]; then
   sleep 100
   loginctl list-sessions --no-legend | info login-session
   check first-login pgrep -u jorixtest plasmashell
+  check steam-waits bash -c '! pgrep -u jorixtest -x steam'
   check welcome-opened pgrep -u jorixtest -f jorix-welcome.py
   p "SCREENSHOT first-login"
   sleep 12

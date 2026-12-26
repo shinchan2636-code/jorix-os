@@ -1,5 +1,5 @@
 # The actions in Jorix Home (/usr/libexec/jorix-welcome.py). The first screen is under the PC check-up.
-# A script starting with nohup or xdg-open opens straight away; any other gets a terminal.
+# A script starting with nohup, xdg-open or jorix- opens straight away; any other gets a terminal.
 screens:
   - title: "Welcome"
     description: "Get to know Jorix OS"
@@ -19,7 +19,7 @@ screens:
       - id: "jorix-backup"
         title: "Back up your files"
         description: "Installs Pika Backup and opens it. Choose an external drive and how often. Going back to an older version of Jorix OS does not bring back your own files, so keep a backup."
-        script: 'flatpak info org.gnome.World.PikaBackup >/dev/null 2>&1 || flatpak install -y flathub org.gnome.World.PikaBackup || { echo; echo "Could not install Pika Backup. Check the internet connection. Press Enter to close..."; read -r _; exit 1; }; nohup setsid flatpak run org.gnome.World.PikaBackup >&/dev/null'
+        script: "jorix-open-windows --install org.gnome.World.PikaBackup"
       - id: "jorix-help"
         title: "Ask for help or report a problem"
         description: "Opens the Jorix OS support page in your browser."
