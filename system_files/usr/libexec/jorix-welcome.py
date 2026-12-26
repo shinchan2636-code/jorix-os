@@ -80,7 +80,7 @@ if "--login" in sys.argv and not login():
 import gi  # noqa: E402
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
-from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
+from gi.repository import Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
 COLOUR = {"urgent": (0.95, 0.30, 0.28), "do": (1.0, 0.757, 0.027), "note": (0.953, 0.965, 0.984), "ok": (0.0, 0.831, 1.0)}
 LEVEL_NAME = {"urgent": "Urgent", "do": "Needs you", "note": "Good to know", "ok": "Fine"}
@@ -647,9 +647,10 @@ class Home(Gtk.ApplicationWindow):
 
 
 def main():
-    app = Gtk.Application(application_id=APP_ID)
+    app = Gtk.Application(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
 
-    def activate(_):
+    def opened(_, line):   # also when a second start hands its options to the window that is already open
+        args = line.get_arguments()
         window = app.get_active_window()
         if not window:
             css = Gtk.CssProvider()
@@ -657,11 +658,12 @@ def main():
             Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, 700)
             window = Home(app)
             save_state(opened=True)
-            if "--page" in sys.argv[:-1]:
-                window.open_page(sys.argv[sys.argv.index("--page") + 1])
+        if "--page" in args[:-1]:
+            window.open_page(args[args.index("--page") + 1])
         window.present()
-    app.connect("activate", activate)
-    return app.run([])
+        return 0
+    app.connect("command-line", opened)
+    return app.run(sys.argv)
 
 
 if __name__ == "__main__":

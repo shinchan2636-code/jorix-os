@@ -40,6 +40,7 @@ with tempfile.TemporaryDirectory() as tmp:
     copied, _, failed = files.bring(people[0], ["Pictures"], target=to)
     assert copied == 0 and len(failed) == 1 and not list((home / "Pictures").iterdir()), "no half files"
     files.shutil.copy2 = real
+    assert files.homes(drive) and not files.homes(Path(tmp, "home/Documents")), "only offer to copy what is there"
     ext = Path(tmp, "USB"); put(ext / "Documents/b.txt", "b")
     assert files.people_on(ext)[0].name == "USB"
 
