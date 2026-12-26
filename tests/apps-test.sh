@@ -55,6 +55,10 @@ pkill -u jorixtest kdialog; pkill -u jorixtest dolphin
 # Other apps may not hand over a .exe at all: KDE blocks that on purpose, and Jorix OS keeps it so.
 
 # A real Windows installer through Proton, then the program it installed.
+# GitHub's API allows 60 requests an hour per internet connection, and the apps opened above
+# share this one. Block it, so this always proves the second download route in the helper.
+p "INFO github-api-left $(curl -s -m 20 -D - -o /dev/null https://api.github.com/rate_limit | grep -i '^x-ratelimit-remaining' | tr -d '\r')"
+echo '127.0.0.1 api.github.com' >> /etc/hosts
 runuser -u jorixtest -- curl -fsSL -o /home/jorixtest/7z.exe https://www.7-zip.org/a/7z2409-x64.exe
 u 'jorix-open-windows --run ~/7z.exe /S; echo $? > ~/proton-exit'
 wait_for 900 test -s /home/jorixtest/proton-exit
@@ -68,6 +72,8 @@ u "gtk-launch $(basename "$entry")"
 check exe-installed-program-opens wait_for 120 app '7zFM.exe'
 shot windows-program 15
 pkill -u jorixtest -f '7zFM|wineserver|umu'
+sed -i '/api.github.com/d' /etc/hosts
+ls /home/jorixtest/.local/share/Steam/compatibilitytools.d 2>&1 | info proton-installed
 
 # Android: the set-up button, then a desktop session, then a real app.
 u "($(button jorix-android init)) </dev/null > ~/android.log 2>&1; echo done >> ~/android.log"

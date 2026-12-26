@@ -7,7 +7,7 @@ or a real Windows through WinBoat. Nothing runs until the user picks something.
   jorix-open-windows [FILE]                  show the choices (asks for a file if none given)
   jorix-open-windows --run FILE [ARGS...]    run with Proton straight away (menu entries use this)
 """
-import json, os, re, subprocess, sys, time
+import hashlib, json, os, re, subprocess, sys, tarfile, tempfile, urllib.request
 from pathlib import Path
 
 TITLE = "Open a Windows program"
@@ -65,12 +65,17 @@ def run_with_proton(path, args=()):
     else:
         cmd = ["umu-run", str(path), *args]
     log = PREFIX.parent / "windows.log"
-    for wait in (30, 0):   # the Proton download sometimes fails: try once more
+    def run():
         with open(log, "w") as out:
-            code = subprocess.run(cmd, env=env, cwd=path.parent, stdout=out, stderr=subprocess.STDOUT).returncode
-        if not (code and no_proton(log)):
-            break
-        time.sleep(wait)
+            return subprocess.run(cmd, env=env, cwd=path.parent, stdout=out, stderr=subprocess.STDOUT).returncode
+    code = run()
+    if code and no_proton(log):
+        try:
+            env["PROTONPATH"] = str(fetch_proton())
+            code = run()
+        except (OSError, ValueError, tarfile.TarError) as err:
+            with open(log, "a") as out:
+                print("jorix-open-windows: second download route failed:", err, file=out)
     new = shortcuts() - before
     for link in new:
         add_to_menu(link)
@@ -79,6 +84,27 @@ def run_with_proton(path, args=()):
 
 def no_proton(log):
     return NO_PROTON in log.read_text(errors="replace")
+
+
+def fetch_proton():
+    """Download UMU-Proton the way a browser would. umu-run asks GitHub's API, which refuses
+    internet connections shared by many people (offices, mobile and some home broadband)."""
+    site = "https://github.com/Open-Wine-Components/umu-proton/releases"
+    tag = urllib.request.urlopen(site + "/latest", timeout=60).url.rsplit("/", 1)[1]
+    files = f"{site}/download/{tag}/{tag}-x86_64"
+    tools = Path.home() / ".local/share/Steam/compatibilitytools.d"   # where umu-run looks
+    tools.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=tools) as tmp:
+        tar = Path(tmp) / "proton.tar.gz"
+        urllib.request.urlretrieve(files + ".tar.gz", tar)
+        want = urllib.request.urlopen(files + ".sha512sum", timeout=60).read().split()[0].decode()
+        with open(tar, "rb") as f:
+            if hashlib.file_digest(f, "sha512").hexdigest() != want:
+                raise ValueError("the Proton download is damaged")
+        with tarfile.open(tar) as t:
+            top = t.next().name.split("/")[0]
+            t.extractall(tools, filter="tar")
+    return tools / top
 
 
 def install_flatpak(app):
