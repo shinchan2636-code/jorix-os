@@ -47,4 +47,6 @@ for typed, want in {"photoshop": "Photoshop", "Excel": "Microsoft 365", "vs code
 actions = (ROOT / "system_files/usr/share/jorix/welcome.yml").read_text()
 for r in c.evaluate(GOOD | dict(failing=["A"], age=60, backup=False)):
     assert not (r.command or "").startswith("jorix-") or f'id: "{r.command}"' in actions, r
+assert c.is_app("org.videolan.VLC") and not c.is_app("org.videolan.VLC.Plugin.bdj")
+assert c.is_app("com.example.Pluginator")
 print("ok")
