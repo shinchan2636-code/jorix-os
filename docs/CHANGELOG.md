@@ -122,3 +122,5 @@
 - Installers of the day, both tested with Secure Boot on: standard run 51888213465, Nvidia run 51892211907. Saved in `B:\JorixOS\iso\2026-12-26`.
 - The first Nvidia installer build failed on a driver swap Bazzite does for its live USB. Both our USBs now run the same standard live desktop, and only the system they install differs.
 - New test, `tests/signing-test.sh`: proves the signing rule on an installed system before it is switched on for everyone, because a mistake there could stop every PC from updating (run 51916666314).
+- `main` is now protected on GitHub.
+- `create-signing-key.ps1` had a fault: Windows PowerShell cannot pass an empty password, so it would have asked for one and the updates would then have failed to sign. Fixed, and tested on Windows with a throwaway key (run 51919024867). Nobody had run the faulty version.
