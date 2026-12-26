@@ -125,3 +125,10 @@
 - `main` is now protected on GitHub.
 - `create-signing-key.ps1` had a fault: Windows PowerShell cannot pass an empty password, so it would have asked for one and the updates would then have failed to sign. Fixed, and tested on Windows with a throwaway key (run 51919024867). Nobody had run the faulty version.
 - New test, `tests/everyday-test.sh`, for promises in the guides that were never tested: automatic updates, security settings, Windows drives, printing and sound. All passed (run 51922945060).
+- New app, Jorix Home, replaces Jorix Welcome (#49). It is our own design in the brand's colours, no longer a renamed Bazzite window. It checks backup, updates, drive health, free space, graphics version, firewall, firmware, Secure Boot, encryption and battery, says in plain words what needs attention, and has a button to start the fix. Code: `/usr/libexec/jorix-welcome.py`, `/usr/libexec/jorix_checks.py`. Actions stay in `/usr/share/jorix/welcome.yml`.
+- Jorix Home search: type the name of a Windows program and it says whether there is a Linux version, a browser version, or no way to run it. It also searches the store.
+- After the first login Jorix Home stays closed. It only sends a warning if a drive is failing or space runs out.
+- Fault made and fixed: installing an app from the new search added a second app source for that user, and the backup button then failed (run 51944756040). All installs now use one source for the whole PC (#51).
+- Steam no longer opens by itself at login. Bazzite does that for gamers. It is still on the taskbar.
+- Backup of the old welcome window: commit `173b2a7`.
+- Taskbar for new users starts with Jorix Home instead of Bazzite's portal.

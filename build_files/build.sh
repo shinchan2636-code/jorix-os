@@ -77,6 +77,13 @@ python3 -c "import cairo, gi; gi.require_version('Gtk', '4.0'); gi.require_forei
 python3 -B /usr/libexec/jorix-welcome.py --check
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || :
 
+# Taskbar for new users: Jorix Home first, instead of Bazzite's portal. Nobody's own taskbar is changed.
+pins=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/bazzite-pins.js
+sed -i -e '/io.github.ublue_os.yafti_gtk.desktop/d' \
+    -e 's|^\( *\)"preferred://browser",|\1"applications:au.com.jrcomtech.JorixWelcome.desktop",\n&|' $pins
+grep -q 'JorixWelcome.desktop' $pins
+! grep yafti $pins || exit 1
+
 ### Advanced tools (Bazzite's portal)
 # Its "update track" and "verified image" buttons would replace Jorix OS with Bazzite, and its
 # chat links would send our users to Bazzite's support. Remove those and name the rest Jorix OS.
