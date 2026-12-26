@@ -79,7 +79,8 @@ Sorted by MoSCoW. Tick only when there is evidence.
 ### Must
 - [x] Updates reach users only after an automated update, first-login and rollback test. Evidence: release gate runs 51600768372 and 51613370356
 - [x] A failed check stops the release. Evidence: run 51603138706 did not move `latest`
-- [ ] Installed PCs reject updates not signed with the Jorix OS key (built; needs the owner to create the key)
+- [x] The signing rule works on an installed system: refuses unsigned updates and updates signed with another key, accepts the right key. Evidence: run 51916666314, with throwaway keys
+- [ ] Signing rule switched on for everyone (needs the owner to create the key)
 
 ## Phase 3: app layers and branding
 
