@@ -10,11 +10,25 @@ Jorix OS is a test release. It passes automated tests in a virtual machine, but 
 - An empty USB stick of 16 GB or more.
 - The internet, for updates and extra apps.
 
-PCs with an Nvidia graphics card are not supported yet: this edition does not include the Nvidia driver.
+Jorix OS comes in two versions:
+
+| Your graphics | Version |
+| --- | --- |
+| AMD or Intel | Standard (`jorix-os`) |
+| Nvidia GTX 16 series, or any RTX | Nvidia (`jorix-os-nvidia-open`) |
+| Nvidia GTX 10 series or older | Not supported. The standard version may start, but expect slow graphics |
+
+The Nvidia version is new. It passes the tests in a virtual machine, but it has not been tried on a PC with a real Nvidia card yet.
+
+Installed the standard version on a PC with one of the Nvidia cards above? You do not need to reinstall. Open Konsole, run this, then restart:
+
+```
+sudo bootc switch ghcr.io/shinchan2636-code/jorix-os-nvidia-open:latest
+```
 
 ## 1. Check the download
 
-Put `jorix-os-live.iso` and `jorix-os-live.iso-CHECKSUM` in the same folder. In Windows PowerShell, in that folder, run:
+Put `jorix-os-live.iso` and `jorix-os-live.iso-CHECKSUM` in the same folder. The Nvidia files are called `jorix-os-nvidia-open-live.iso` and so on: use that name in the steps below. In Windows PowerShell, in that folder, run:
 
 ```
 Get-FileHash jorix-os-live.iso -Algorithm SHA256

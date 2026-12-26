@@ -65,7 +65,7 @@ Open **System Settings > Printers**. Most recent network and USB printers are fo
 ## What does not work
 
 - Mac and iPhone apps.
-- PCs with Nvidia graphics are not supported yet.
+- Nvidia cards older than the GTX 16 series. Newer ones need the Nvidia version of Jorix OS: see the [install guide](INSTALL.md).
 - Programs that need special Windows drivers (some scanners, dongles and banking tools).
 
 ## Help

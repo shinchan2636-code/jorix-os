@@ -199,7 +199,8 @@ if [[ $imageref == *-nvidia* ]]; then
 fi
 
 # Reenable nouveau
-if [[ $imageref == *-nvidia* ]]; then
+# Jorix OS: looks at the live system, not at what it installs. Both our USBs run the standard version.
+if [[ $BASE_IMAGE == *-nvidia* ]]; then
     for pkg in nvidia-gpu-firmware mesa-vulkan-drivers; do
         dnf -yq reinstall --allowerasing $pkg ||
             dnf -yq install --allowerasing $pkg

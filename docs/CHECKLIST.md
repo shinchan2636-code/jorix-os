@@ -93,7 +93,9 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] Login screen shows the Jorix OS wallpaper. Evidence: run 51611470655 screenshot
 - [x] Installer screens show the Jorix logo and name. Evidence: run 51703289001 screenshot
 - [x] Bazzite Portal renamed Jorix OS Tools; its buttons that would replace Jorix OS with Bazzite are removed, with a build check
-- [ ] `ujust` command-line texts still say Bazzite
+- [x] Terminal greeting, `ujust` messages and software store notes say Jorix OS, and help links go to our support page. Command names such as `bazzite-rollback-helper` stay, because Bazzite's tools rely on them
+- [x] Nvidia version (GTX 16 series and RTX) published after its own release gate: driver 620.85.02 present for the kernel, first login, rollback. Evidence: run 51882809018
+- [ ] Nvidia version tried on a PC with an Nvidia card
 - [ ] Vector or high-resolution logo originals (current files are cropped from a 1536x1024 image)
 
 ### Should

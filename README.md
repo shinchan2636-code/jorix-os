@@ -18,7 +18,15 @@ Jorix OS is built on [Bazzite](https://bazzite.gg) (Universal Blue / Fedora Atom
 | Mac apps | Darling | Experimental, planned |
 | iPhone apps | Not possible | Won't do |
 
-PCs with an Nvidia graphics card currently run on the basic open driver, which is slow for games. An Nvidia edition is planned.
+Jorix OS comes in two versions:
+
+| Your graphics | Version |
+| --- | --- |
+| AMD or Intel | Standard (`jorix-os`) |
+| Nvidia GTX 16 series, or any RTX | Nvidia (`jorix-os-nvidia-open`) |
+| Nvidia GTX 10 series or older | Not supported. The standard version may start, but expect slow graphics |
+
+The Nvidia version is new. It passes the tests in a virtual machine, but it has not been tried on a PC with a real Nvidia card yet.
 
 Jorix OS does not include Windows or macOS. No operating system can promise that every app works.
 
