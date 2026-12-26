@@ -24,6 +24,29 @@ opens() { # name, button id, process pattern, seconds
 echo 'jorixtest ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/zz-test
 pkill -u jorixtest -f jorix-welcome.py
 
+for r in Open-Wine-Components/umu-proton GloriousEggroll/proton-ge-custom; do
+  curl -s -m 30 -D /tmp/h -o /tmp/j "https://api.github.com/repos/$r/releases/latest"
+  p "INFO api $r $(head -1 /tmp/h | tr -d '\r') remaining=$(grep -i '^x-ratelimit-remaining' /tmp/h | tr -d '\r' | cut -d' ' -f2)"
+  jq -r '[.tag_name, .published_at, (.assets | map(.name) | join(" "))] | join(" | ")' /tmp/j 2>&1 | cut -c1-300 | info api-release
+done
+rpm -q umu-launcher | info umu
+# A real Windows installer through Proton, then the program it installed.
+runuser -u jorixtest -- curl -fsSL -o /home/jorixtest/7z.exe https://www.7-zip.org/a/7z2409-x64.exe
+u 'UMU_LOG=debug jorix-open-windows --run ~/7z.exe /S; echo $? > ~/proton-exit'
+wait_for 900 test -s /home/jorixtest/proton-exit
+p "INFO proton-exit $(cat /home/jorixtest/proton-exit 2>&1)"
+grep -m3 -iE 'http|rate limit|error|timed out' /home/jorixtest/.local/share/jorix/windows.log 2>&1 | cut -c1-200 | info proton-why
+tail -n 6 /home/jorixtest/.local/share/jorix/windows.log 2>&1 | cut -c1-200 | info proton-log
+entry=$(ls /home/jorixtest/.local/share/applications/jorix-windows-*.desktop 2>/dev/null | head -1)
+p "INFO menu-entry $entry"
+check exe-install-adds-menu-entry test -n "$entry"
+u "gtk-launch $(basename "$entry")"
+check exe-installed-program-opens wait_for 120 app '7zFM.exe'
+shot windows-program 15
+pkill -u jorixtest -f '7zFM|wineserver|umu'
+
+grep -vE '^\[umu.main' /home/jorixtest/.local/share/jorix/windows.log | head -n 60 | cut -c1-230 | info umu-debug
+p "DONE"; systemctl poweroff; exit 0
 opens backup jorix-backup 'pika-backup' 600
 opens store jorix-store '[Bb]azaar' 60
 opens webapps jorix-webapps 'webapp-manager' 60
