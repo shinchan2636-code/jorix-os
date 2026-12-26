@@ -32,7 +32,7 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] The installer is tested automatically every week, with Secure Boot on (`build-iso.yml`). Evidence: run 51862034803, started by hand to prove the chain
 - [x] Jorix Welcome: "Back up your files" (Pika Backup) and "Coming from Windows?" guide (`docs/FROM-WINDOWS.md`). Evidence: run 51874999823
 - [x] Windows programs still install when GitHub's API refuses the connection (second Proton download route). Evidence: run 51874999823, with the API blocked
-- [ ] `main` branch protected on GitHub (rule filled in; waiting for the owner to confirm by email)
+- [x] `main` branch protected on GitHub: changes only through a pull request, no forced changes or deletion, owner included
 - [x] "About" screen shows Jorix OS. Evidence: run 51553642710 screenshot
 - [x] Update with rollback tested. Evidence: run 51694825063
 - [ ] A Steam game played (needs a real PC with a graphics card)
