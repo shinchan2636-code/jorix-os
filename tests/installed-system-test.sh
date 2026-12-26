@@ -91,6 +91,15 @@ if [ "$n" = 2 ] || [ -z "$candidate" ]; then
   check welcome-opened pgrep -u jorixtest -f jorix-welcome.py
   p "SCREENSHOT first-login"
   sleep 12
+  # Jorix Home: the check-up on this machine, a search, and staying quiet at the next login
+  home() { timeout 60 runuser -u jorixtest -- env XDG_RUNTIME_DIR="/run/user/$(id -u jorixtest)" "$@"; }
+  home jorix-welcome --check >/tmp/home.txt 2>&1; info home </tmp/home.txt
+  check home-check-up bash -c '[ "$(grep -cE "^(urgent|do|note|ok) " /tmp/home.txt)" -ge 7 ]'
+  check home-sees-no-backup grep -q '^do *backup' /tmp/home.txt
+  check home-remembers-opened grep -q opened /home/jorixtest/.local/state/jorix-home.json
+  i=0; for k in v l c; do i=$((i + 1)); p "KEY 9$i $k"; sleep 2; done; sleep 25
+  p "SCREENSHOT home-search"; sleep 10
+  check home-store-search bash -c 'runuser -u jorixtest -- flatpak search --columns=application vlc | grep -q org.videolan.VLC'
   rm -f /etc/sddm.conf.d/zz-test.conf /etc/plasmalogin.conf.d/zz-test.conf
 fi
 
