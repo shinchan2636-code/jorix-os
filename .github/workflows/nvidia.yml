@@ -1,0 +1,46 @@
+---
+name: Nvidia version
+
+# The same Jorix OS with Nvidia's own driver, for GTX 16xx and RTX cards (Nvidia's open kernel
+# modules do not support older ones). It uses the same build and release gate as the standard
+# version, in a workflow of its own, so a driver problem never holds back everyone's updates.
+
+on:
+  schedule:
+    - cron: '35 11 * * *'
+  push:
+    branches:
+      - main
+    paths:
+      - 'Containerfile'
+      - 'Justfile'
+      - 'image-template.env'
+      - 'build_files/**'
+      - 'system_files/**'
+      - '.github/workflows/nvidia.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: ./.github/workflows/build.yml
+    with:
+      image: jorix-os-nvidia-open
+      base: ghcr.io/ublue-os/bazzite-nvidia-open:stable
+    secrets: inherit
+
+  release:
+    needs: build
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      actions: read
+    uses: ./.github/workflows/release.yml
+    with:
+      image: jorix-os-nvidia-open

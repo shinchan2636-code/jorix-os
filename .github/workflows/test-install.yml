@@ -76,14 +76,14 @@ jobs:
         run: |
           set -euxo pipefail
           gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name jorix-os-live-iso --dir iso
-          (cd iso && sha256sum -c jorix-os-live.iso-CHECKSUM)
+          (cd iso && sha256sum -c ./*-CHECKSUM)
 
       - name: Install to a blank disk
         if: ${{ !inputs.disk_run }}
         run: |
           qemu-img create -f qcow2 disk.qcow2 80G
           if [ -n "$ENCRYPT" ]; then sed '2i ENCRYPT=1' "$LIVE_SCRIPT" > live-run.sh; LIVE_SCRIPT=live-run.sh; fi
-          ISO=iso/jorix-os-live.iso MEM=11G GUEST_SCRIPT="$LIVE_SCRIPT" SERIAL=live.log MINUTES=80 bash tests/run-vm.sh
+          ISO=$(echo iso/*.iso) MEM=11G GUEST_SCRIPT="$LIVE_SCRIPT" SERIAL=live.log MINUTES=80 bash tests/run-vm.sh
           grep -aq 'PASS install-to-disk' live.log
 
       - name: Keep the installed disk

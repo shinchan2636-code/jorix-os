@@ -125,7 +125,7 @@ nvidia_hardware_helper() {
     if ! gpuinfo="$(timeout $timeout_seconds lspci -nn | grep '\[03')"; then
         return 124
     fi
-    image_name=$(timeout $timeout_seconds sudo podman images --format '{{ index .Names 0 }}\n' 'bazzite*')
+    image_name=$(timeout $timeout_seconds sudo podman images --format '{{ index .Names 0 }}\n' 'jorix-os*')
     if [ -z "$image_name" ]; then
         return 124
     fi
@@ -144,10 +144,10 @@ nvidia_hardware_helper() {
         support_status=$output
         echo "support status: $support_status"
         if [ "$support_status" == "legacy" ]; then
-            correct_image="<b>GTX - GTX 1080 or older (LTS)</b>\n"
+            support_status=unsupported   # no Jorix OS version for GTX 9xx and 10xx cards
         fi
         if [ "$support_status" == "supported" ]; then
-            correct_image="<b>RTX - GTX 16xx or RTX series</b>"
+            correct_image="<b>the Nvidia version (jorix-os-nvidia-open)</b>"
         fi
         # parse image information
         if [[ $image_name == *-nvidia-open* ]]; then
@@ -166,20 +166,20 @@ nvidia_hardware_helper() {
         #user facing text
         title="Jorix OS Hardware Helper"
         image_detected="Detected Jorix OS version: $(echo "$image_name" |  cut -d '/' -f3)\n\n"
-        qrencode -o "\$SUPPORT_QR" "https://discord.bazzite.gg"
-        support="\n\n\nPlease join our <a href=\"https://discord.bazzite.gg\"><b>Discord Server</b></a> (scan the QR code) for support."
+        qrencode -o "\$SUPPORT_QR" "https://github.com/shinchan2636-code/jorix-os/issues"
+        support="\n\n\nPlease see our <a href=\"https://github.com/shinchan2636-code/jorix-os/issues\"><b>support page</b></a> (scan the QR code) for support."
         heading_nvidia_deck="<b>STEAM GAMING MODE IN BETA ON NVIDIA HARDWARE</b>\n"
         detected_nvidia_deck="WARNING: Nvidia GPU Support in Steam Gaming mode and on HTPCs is available as a beta with known issues that <b>cannot be fixed</b> by Jorix OS.\n\n"
         recommend_nvidia_deck="Unless you're a Linux driver developer, or looking for a known-broken toy to play with, we <b>strongly recommend</b> using one of our Desktop images without Steam Gaming Mode."
         heading_unsupported="<b>Unsupported Graphics Card</b>\n"
-        detected_unsupported="We've detected you're using a now unsupported NVIDIA GPU.\nUnfortunately, we cannot provide good support for your hardware ourselves.\n"
-        recommend_unsupported="Please read our <a href=\"http://127.0.0.1:1290/General/FAQ/#will-support-for-much-older-nvidia-graphics-cards-be-added\"><b>documentation</b></a> for more information.\n"
+        detected_unsupported="Jorix OS has no driver for your Nvidia card (GTX 10 series or older).\nIt may still start, but expect slow graphics and trouble with games.\n"
+        recommend_unsupported=""
         heading_unknown="<b>Unknown Graphics Card</b>\n"
         detected_unknown="We could not identify your NVIDIA graphics card.\n"
         recommend_unknown="It is not recommended to install Jorix OS as we cannot guarantee your hardware will work."
         heading_wrong_image="<b>WRONG IMAGE DETECTED</b>\n"
         detected_wrong_image="Your $support_status NVIDIA graphics card needs a different version of Jorix OS.\n"
-        recommend_wrong_image="Pick $correct_image as your primary discrete GPU on the website to download and install the version with the correct graphics drivers instead. Please note that we do not offer a Steam Gaming Mode image for old Nvidia GPUs."
+        recommend_wrong_image="Please download $correct_image and install that instead."
         button1="I KNOW WHAT I AM DOING. Install Jorix OS Anyway:0"
         button2="Power Off:1"
         heading2="More Information"
@@ -187,7 +187,7 @@ nvidia_hardware_helper() {
         if is_swedish_locale; then
             title="Jorix OS hårdvaruhjälp"
             image_detected="Identifierad Jorix OS-version: $(echo "$image_name" | cut -d '/' -f3)\n\n"
-            support="\n\n\nGå med i vår <a href=\"https://discord.bazzite.gg\"><b>Discord-server</b></a> (skanna QR-koden) för att få hjälp."
+            support="\n\n\nGå med i vår <a href=\"https://github.com/shinchan2636-code/jorix-os/issues\"><b>Discord-server</b></a> (skanna QR-koden) för att få hjälp."
             heading_nvidia_deck="<b>STEAMS SPELLÄGE ÄR BETA PÅ NVIDIA-HÅRDVARA</b>\n"
             detected_nvidia_deck="VARNING: Stöd för Nvidia-GPU:er i Steams spelläge och på HTPC:er är en beta med kända problem som Jorix OS <b>inte kan åtgärda</b>.\n\n"
             recommend_nvidia_deck="Om du inte utvecklar Linux-drivrutiner eller vill experimentera med något som är känt för att inte fungera, <b>rekommenderar vi starkt</b> en av våra skrivbordsavbildningar utan Steams spelläge."
@@ -206,7 +206,6 @@ nvidia_hardware_helper() {
             button3="Mer information:2"
         fi
         if [[ "$support_status" = "unsupported" ]]; then
-            serve_docs
             heading="$heading_unsupported"
             gpu_detected="$detected_unsupported"
             recommendation="$recommend_unsupported"
