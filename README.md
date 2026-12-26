@@ -6,6 +6,14 @@ Jorix OS is built on [Bazzite](https://bazzite.gg) (Universal Blue / Fedora Atom
 
 **Status: early development. Not ready for daily use.**
 
+## Jorix Home
+
+![Jorix Home: a wave of lights shows the check-up, two gold lights mark what needs attention](docs/images/jorix-home.png)
+
+Jorix Home opens at the first login. It checks the PC and says in plain words what needs attention: backup, updates, drive health, free space, the right graphics version, firewall, firmware, Secure Boot, encryption and battery. Each thing that can be fixed has a button that starts the fix. Nothing it reads leaves the PC.
+
+Type the name of any Windows program and it says whether there is a Linux version, a browser version, or no way to run it.
+
 ## What runs on it
 
 | App type | How | Status |

@@ -261,3 +261,8 @@ def find_programs(text, apps):
     names = [(a, (a["name"] + " " + a.get("also", "")).lower()) for a in apps]
     return [a for a, n in sorted(names, key=lambda p: not p[1].startswith(words))
             if words in n or joined in re.sub(r"[^a-z0-9+]", "", n)]
+
+
+def is_app(flatpak_id):
+    """The store search also lists add-ons, which cannot be opened by themselves."""
+    return not re.search(r"\.(plugins?|extensions?|addons?|baseapp|gtk3theme|codecs)\.", flatpak_id + ".", re.I)

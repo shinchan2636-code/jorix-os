@@ -24,6 +24,30 @@ opens() { # name, button id, process pattern, seconds
 echo 'jorixtest ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/zz-test
 pkill -u jorixtest -f jorix-welcome.py
 
+# Jorix Home: at later logins it stays closed, and what its fix buttons rely on is really there.
+u 'jorix-welcome --login'; sleep 130
+check home-quiet-second-login bash -c '! pgrep -u jorixtest -f jorix-welcome.py'
+u 'busctl --user introspect org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt > ~/logout.txt'; sleep 5
+check home-restart-button grep -q promptReboot /home/jorixtest/logout.txt
+u 'systemsettings --list > ~/settings.txt'; sleep 8
+check home-network-button grep -q kcm_networkmanagement /home/jorixtest/settings.txt
+check home-switch-button skopeo inspect --no-tags "docker://$(python3 -B -c 'import sys; sys.path.insert(0, "/usr/libexec"); import jorix_checks; print(jorix_checks.NVIDIA_IMAGE)')"
+for t in pkexec fwupdmgr notify-send xdg-terminal-exec; do check "home-tool-$t" command -v $t; done
+u 'jorix-open-windows --install org.videolan.VLC'
+check home-install-button wait_for 600 app 'vlc'
+shot home-installed 10
+pkill -u jorixtest vlc; sleep 3
+# a failing drive must warn even when the window stays closed
+cat > /tmp/warn.py <<'PY'
+import runpy, sys
+sys.path.insert(0, "/usr/libexec"); sys.dont_write_bytecode = True
+import jorix_checks as c, time
+real = c.gather; c.gather = lambda: real() | {"failing": ["Test drive"]}; time.sleep = lambda s: None
+sys.argv = ["jorix-welcome.py", "--login"]; runpy.run_path("/usr/libexec/jorix-welcome.py", run_name="__main__")
+PY
+u 'python3 /tmp/warn.py'
+shot home-drive-warning 8
+
 opens backup jorix-backup 'pika-backup' 600
 opens store jorix-store '[Bb]azaar' 60
 opens webapps jorix-webapps 'webapp-manager' 60

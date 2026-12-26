@@ -440,7 +440,7 @@ class Home(Gtk.ApplicationWindow):
         def work():
             out = checks.run("flatpak", "search", "--columns=name,description,application", "--", text, timeout=25)
             lines = [line.split("\t") for line in (out or "").splitlines()]
-            GLib.idle_add(done, [p for p in lines if len(p) == 3 and p[2] not in skip][:5])
+            GLib.idle_add(done, [p for p in lines if len(p) == 3 and p[2] not in skip and checks.is_app(p[2])][:5])
 
         def done(found):
             if self.search.get_text().strip() != text:
