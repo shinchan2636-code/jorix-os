@@ -36,6 +36,7 @@ for t in pkexec fwupdmgr notify-send xdg-terminal-exec; do check "home-tool-$t" 
 u 'jorix-open-windows --install org.videolan.VLC'
 check home-install-button wait_for 600 app 'vlc'
 shot home-installed 10
+check one-app-source test "$(runuser -u jorixtest -- flatpak remotes --columns=name | grep -c '^flathub$')" = 1
 pkill -u jorixtest vlc; sleep 3
 # a failing drive must warn even when the window stays closed
 cat > /tmp/warn.py <<'PY'

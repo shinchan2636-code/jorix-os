@@ -32,7 +32,7 @@ def start(command):
     """Run an action. It gets a terminal when it asks questions or shows progress."""
     if command in ACTIONS:
         command = ACTIONS[command]["script"]
-        terminal = not command.startswith(("nohup ", "xdg-open "))
+        terminal = not command.startswith(("nohup ", "xdg-open ", "jorix-"))
     else:
         terminal = command.startswith("terminal:")
         command = command.removeprefix("terminal:")

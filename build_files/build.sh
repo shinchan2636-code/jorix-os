@@ -60,6 +60,8 @@ KDE
 # Bazzite's welcome portal and news pop-ups no longer open by themselves on login.
 # Both apps stay installed and can be opened from the menu.
 rm -f /etc/skel/.config/autostart/bazzite-portal.desktop /etc/xdg/autostart/bazzite-announcement.desktop
+# Nor does Steam: Bazzite is for gamers, Jorix OS is for everyone. It is on the taskbar and in Jorix Home.
+rm /etc/skel/.config/autostart/steam.desktop
 
 gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || :
 rm -f /etc/.gitkeep /usr/.gitkeep

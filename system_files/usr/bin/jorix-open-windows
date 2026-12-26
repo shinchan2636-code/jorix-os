@@ -108,11 +108,15 @@ def fetch_proton():
 
 
 def install_flatpak(app):
-    script = ('flatpak install -y --user --or-update flathub "$1" || '
-              '{ echo; echo "The install failed."; read -rp "Press Enter to close..." _; exit 1; }; '
+    """Open the app, installing it first if needed. Always the system-wide source: a second,
+    per-user copy of Flathub makes every plain "flatpak install flathub ..." on the PC fail."""
+    if subprocess.run(["flatpak", "info", app["flatpak"]], capture_output=True).returncode == 0:
+        subprocess.Popen(["flatpak", "run", app["flatpak"]], start_new_session=True)
+        return
+    script = ('flatpak install -y --system flathub "$1" || '
+              '{ echo; echo "The install failed. Check the internet connection and try again."; '
+              'read -rp "Press Enter to close..." _; exit 1; }; '
               'nohup setsid flatpak run "$1" >/dev/null 2>&1 & sleep 2')
-    subprocess.run(["flatpak", "remote-add", "--user", "--if-not-exists", "flathub",
-                    "https://dl.flathub.org/repo/flathub.flatpakrepo"])
     subprocess.run(["xdg-terminal-exec", "bash", "-c", script, "jorix", app["flatpak"]])
 
 
