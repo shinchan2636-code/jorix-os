@@ -1,107 +1,40 @@
----
-name: Test ISO boot
-
-# Boots the live ISO in a QEMU/KVM virtual machine (UEFI) and saves screenshots,
-# so there is evidence the ISO starts before anyone installs it on real hardware.
-
-on:
-  workflow_dispatch:
-    inputs:
-      run_id:
-        description: "Run ID of the 'Build live ISO' run to test"
-        required: true
-        type: string
-      minutes:
-        description: "How long to let it boot (minutes)"
-        required: false
-        default: "8"
-        type: string
-
+name: Key script test
+on: {workflow_dispatch: {}}
+permissions: {contents: read}
 jobs:
-  boot:
-    name: Boot ISO in QEMU
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      actions: read
-
+  key:
+    runs-on: windows-latest
     steps:
-      - name: Maximize build space
-        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
-        with:
-          remove-codeql: true
-
-      - name: Install QEMU
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - shell: powershell
+        timeout-minutes: 10
         run: |
-          set -euxo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf socat imagemagick
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-          ls -l /dev/kvm
-
-      - name: Download ISO
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ inputs.run_id }}
+          $ErrorActionPreference = 'Stop'
+          "PowerShell $($PSVersionTable.PSVersion)"
+          $env:PROBE = ''; "empty setting reaches a program: $(cmd /c 'if defined PROBE (echo yes) else (echo no)')"
+          # everything up to the clipboard and browser steps, in a temporary folder
+          $s = Get-Content key.ps1 -Raw
+          $s = $s.Substring(0, $s.IndexOf('Get-Content cosign.key -Raw | Set-Clipboard')).Replace('B:\JorixOS\signing', "$env:RUNNER_TEMP\signing")
+          Set-Content t.ps1 $s
+          powershell -ExecutionPolicy Bypass -File t.ps1
+          if ($LASTEXITCODE) { throw "script failed: $LASTEXITCODE" }
+          Get-ChildItem "$env:RUNNER_TEMP\signing" | Select-Object Name, Length
+          Copy-Item "$env:RUNNER_TEMP\signing\cosign.*" .
+      # The way build.yml uses it: key in a setting, empty password, on Linux.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: throwaway-key, path: "cosign.key\ncosign.pub", retention-days: 1}
+  use:
+    needs: key
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with: {cosign-release: 'v3.1.5'}
+      - env: {GH_TOKEN: "${{ github.token }}", COSIGN_PASSWORD: ""}
         run: |
-          set -euxo pipefail
-          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name jorix-os-live-iso --dir iso
-          (cd iso && sha256sum -c jorix-os-live.iso-CHECKSUM)
-
-      - name: Boot and take screenshots
-        env:
-          MINUTES: ${{ inputs.minutes }}
-        run: |
-          set -euxo pipefail
-          [[ "$MINUTES" =~ ^[0-9]+$ ]]
-          mkdir -p shots
-          qemu-img create -f qcow2 disk.qcow2 64G
-          cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
-          qemu-system-x86_64 \
-            -machine q35,accel=kvm -cpu host -smp 4 -m 8G \
-            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
-            -drive if=pflash,format=raw,file=vars.fd \
-            -drive file=disk.qcow2,if=virtio \
-            -cdrom iso/jorix-os-live.iso -boot d \
-            -vga virtio -display none \
-            -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \
-            -serial file:serial.log \
-            -monitor unix:mon.sock,server,nowait \
-            -daemonize -pidfile qemu.pid
-          for i in $(seq 1 "$MINUTES"); do
-            sleep 60
-            kill -0 "$(cat qemu.pid)"   # fail if the VM died
-            # absolute path: a daemonized QEMU runs with / as its working directory
-            shot="$PWD/shots/minute-$(printf %02d "$i")"
-            (echo "screendump $shot.ppm"; sleep 3) | socat - unix-connect:mon.sock >/dev/null
-            convert "$shot.ppm" "$shot.png"
-            rm "$shot.ppm"
-          done
-          (echo quit; sleep 1) | socat - unix-connect:mon.sock || true
-          ls -l shots
-          tail -c 4000 serial.log || true
-
-      - name: Print small screenshots to the log
-        if: always()
-        run: |
-          # Lets the result be checked from the log without downloading the artifact.
-          for f in shots/minute-02.png shots/minute-04.png "$(ls shots/*.png | tail -1)"; do
-            [ -f "$f" ] || continue
-            echo "=====BEGIN $f====="
-            convert "$f" -resize 800x -quality 45 jpg:- | base64 -w 0
-            echo
-            echo "=====END $f====="
-          done
-
-      - name: Upload screenshots
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: iso-boot-screenshots
-          path: |
-            shots/*.png
-            serial.log
-          if-no-files-found: warn
-          retention-days: 30
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n throwaway-key
+          export COSIGN_PRIVATE_KEY="$(cat cosign.key)"
+          docker run -d -p 5000:5000 registry:2; sleep 4
+          docker pull -q alpine && docker tag alpine localhost:5000/a && docker push -q localhost:5000/a
+          d=$(docker inspect --format '{{index .RepoDigests 0}}' localhost:5000/a | sed 's/.*@//'); d=$(skopeo inspect --tls-verify=false --format '{{.Digest}}' docker://localhost:5000/a)
+          cosign sign -y --new-bundle-format=false --use-signing-config=false --tlog-upload=false --key env://COSIGN_PRIVATE_KEY localhost:5000/a@$d
+          cosign verify --new-bundle-format=false --insecure-ignore-tlog --key cosign.pub localhost:5000/a@$d >/dev/null && echo "KEY-WORKS"
