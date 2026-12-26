@@ -132,3 +132,5 @@
 - Steam no longer opens by itself at login. Bazzite does that for gamers. It is still on the taskbar.
 - Backup of the old welcome window: commit `173b2a7`.
 - Taskbar for new users starts with Jorix Home instead of Bazzite's portal.
+- The taskbar change needed a second fix: Bazzite keeps its list twice, and the first login uses the other copy. The screenshot showed it, not the text checks (#54, run 51963855198).
+- Installers of 27 December, both installed with the mouse and Secure Boot on, first login shows Jorix Home: standard run 51968323858, Nvidia run 51968347756. Saved in `B:\JorixOS\iso\2026-12-27`.
