@@ -77,6 +77,10 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] Jorix Home, our own app, replaces Jorix Welcome: PC check-up, program search, fix buttons. Evidence: run 51951641127, screenshots `first-login` and `home-search`
 - [x] Jorix Home: advice tested for a failing drive, wrong graphics version, full drive, old laptop battery and more (`tests/test_checks.py`), and the failing-drive warning shown on a real desktop. Evidence: run 51944756040 screenshot
 - [x] New installers show Jorix Home at first login, both versions. Evidence: runs 51968323858 and 51968347756 screenshots
+- [x] Files and bookmarks copied from a Windows drive, nothing overwritten, the drive unchanged. Evidence: run 52008366061
+- [x] Connecting a Windows drive offers to copy the files, instead of Bazzite's warning. Evidence: run 52008366061, screenshot `drive-offer`
+- [x] Fix tab: a muted PC repaired; internet, Bluetooth, printer, taskbar and report give the right answer. Evidence: run 52008366061
+- [x] Release gate also tests Jorix Home, copying files and the fixes
 - [x] All buttons still work after an app is installed from Jorix Home. Evidence: run 51951641127
 - [x] Windows-installer helper: opening a `.exe` offers the Linux app, web app, Proton or WinBoat. Evidence: run 51622866581 screenshot
 - [x] A real Windows program installs, appears in the menu and opens (7-Zip through Proton). Evidence: same run
