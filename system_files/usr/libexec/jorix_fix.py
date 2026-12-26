@@ -3,6 +3,7 @@
 Each function returns (fixed or fine, what to tell the person, a command that opens the right settings or None).
 """
 import re
+import shlex
 import socket
 import time
 from datetime import datetime
@@ -156,7 +157,7 @@ def report():
     file.write_text(clean("\n\n".join(f"== {t} ==\n{b.strip()}" for t, b in parts)) + "\n")
     return True, (f"Saved in Documents as {file.name}. It stays on this PC until you send it. "
                   "User name, PC name, email and network addresses were taken out. Read it before you share it."), \
-        f"xdg-open '{file}'"
+        f"xdg-open {shlex.quote(str(file))}"
 
 
 FIXES = {"sound": sound, "internet": internet, "bluetooth": bluetooth, "printing": printing,

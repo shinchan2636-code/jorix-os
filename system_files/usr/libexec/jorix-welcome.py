@@ -11,6 +11,7 @@ The actions come from /usr/share/jorix/welcome.yml, the checks from jorix_checks
 import json
 import math
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -639,7 +640,7 @@ class Home(Gtk.ApplicationWindow):
                 return
             clear(store)
             for name, about, app in found:
-                store.append(row(name, about, [button("Install", f"jorix-open-windows --install {app}", name)], "ok"))
+                store.append(row(name, about, [button("Install", f"jorix-open-windows --install {shlex.quote(app)}", name)], "ok"))
             if not found and not answered:
                 store.append(row("Not found in the store", "Check the spelling, or try the Windows installer below."))
         threading.Thread(target=work, daemon=True).start()

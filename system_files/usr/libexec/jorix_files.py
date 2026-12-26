@@ -68,7 +68,7 @@ def size(path):
 
 def person_in(home, name, drive):
     folders = []
-    onedrives = [d for d in home.glob("OneDrive*") if d.is_dir()]   # Windows often moves the folders there
+    onedrives = [d for d in home.glob("OneDrive*") if d.is_dir() and not d.is_symlink()]   # Windows often moves the folders there
     for f in FOLDERS:
         paths = [p / f for p in [home, *onedrives] if (p / f).is_dir() and not (p / f).is_symlink()]
         sizes = [size(p) for path in paths for p in files_in(path)]
@@ -126,6 +126,7 @@ def copy_file(source, target):
     part = target.with_name(f".jorix-part-{os.getpid()}")
     try:
         shutil.copy2(source, part)
+        part.chmod(0o644)   # Windows drives show every file as a program anyone may change
         if part.stat().st_size != source.stat().st_size:
             raise OSError("the copy is not complete")
         part.rename(target)

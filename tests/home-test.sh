@@ -60,6 +60,7 @@ u 'python3 /tmp/bring.py > ~/bring.txt 2>&1'; sleep 15; info bring < /home/jorix
 check files-brought grep -q '^Raul (3, 0, \[\]) (0, 3, \[\])$' /home/jorixtest/bring.txt
 check files-same cmp /run/media/jorixtest/WINDRIVE/Users/Raul/Pictures/photo.jpg /home/jorixtest/Pictures/photo.jpg
 check files-not-overwritten bash -c 'cd /home/jorixtest/Documents; grep -qx mine letter.txt && grep -q windows "letter (from Windows).txt" && test -f "Work/plan ü.txt"'
+check files-not-runnable test -z "$(find /home/jorixtest/Documents /home/jorixtest/Pictures -type f -perm /111)"
 check bookmarks-brought grep -q jrcomtech.com.au "/home/jorixtest/Documents/Bookmarks from Chrome.html"
 pkill -u jorixtest -f jorix-welcome.py; sleep 2; umount /run/media/jorixtest/WINDRIVE
 check windows-drive-unchanged test "$before" = "$(sha256sum < /var/tmp/win.img)"
