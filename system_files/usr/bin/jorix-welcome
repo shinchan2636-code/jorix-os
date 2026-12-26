@@ -1,2 +1,2 @@
 #!/usr/bin/bash
-exec /usr/libexec/jorix-welcome.py /usr/share/jorix/welcome.yml "$@"
+exec /usr/libexec/jorix-welcome.py "$@"

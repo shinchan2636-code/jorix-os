@@ -1,0 +1,263 @@
+"""The PC check-up behind Jorix Home.
+
+gather() reads facts from this PC as an ordinary user and changes nothing.
+evaluate() turns those facts into plain-language results, so it can be tested without the hardware.
+A fact that could not be read is None, and its check is left out: never report a guess.
+"""
+import json
+import re
+import shutil
+import subprocess
+import time
+from collections import namedtuple
+from pathlib import Path
+
+# level: "urgent" (act now), "do" (worth fixing), "note" (good to know), "ok"
+Check = namedtuple("Check", "id level title detail label command", defaults=(None, None))
+
+SOURCE = "https://github.com/shinchan2636-code/jorix-os/blob/main/docs"
+NVIDIA_IMAGE = "ghcr.io/shinchan2636-code/jorix-os-nvidia-open:latest"
+HOLD = 'status=$?; echo; read -rp "Press Enter to close..." _; exit $status'
+SWITCH_NVIDIA = ('echo "This downloads the Nvidia version of Jorix OS (several GB)."; '
+                 'echo "Your files and apps stay. It starts after you restart."; '
+                 'read -rp "Type yes to continue: " a; [ "$a" = yes ] || exit 0; '
+                 f'sudo bootc switch {NVIDIA_IMAGE}; {HOLD}')
+RESTART = "busctl --user call org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt promptReboot"
+
+
+def run(*cmd, timeout=20):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        return r.stdout if r.returncode == 0 else None
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def read(path):
+    try:
+        return Path(path).read_text().strip()
+    except OSError:
+        return None
+
+
+def system_versions():
+    """(an update waits for a restart, age in days of the running version)"""
+    try:
+        deployments = json.loads(run("rpm-ostree", "status", "--json"))["deployments"]
+        booted = next(d for d in deployments if d.get("booted"))
+        return any(d.get("staged") for d in deployments), int((time.time() - booted["timestamp"]) / 86400)
+    except (TypeError, ValueError, KeyError, StopIteration):
+        return None, None
+
+
+def secure_boot():
+    if not Path("/sys/firmware/efi").exists():
+        return None
+    try:
+        return next(Path("/sys/firmware/efi/efivars").glob("SecureBoot-*")).read_bytes()[4] == 1
+    except (OSError, StopIteration, IndexError):
+        return None
+
+
+def encrypted():
+    device = (run("findmnt", "-no", "SOURCE", "/var") or "").strip().split("[")[0]
+    types = run("lsblk", "-sno", "TYPE", device) if device.startswith("/dev/") else None
+    return None if types is None else "crypt" in types.split()
+
+
+def backup_set_up():
+    text = read(Path.home() / ".var/app/org.gnome.World.PikaBackup/config/pika-backup/backup.json")
+    return bool(text and '"repo"' in text)
+
+
+def battery_health():
+    """What the battery can still hold, as a percentage of when it was new."""
+    for bat in Path("/sys/class/power_supply").glob("BAT*"):
+        for kind in ("energy", "charge"):
+            try:
+                return round(100 * int(read(bat / f"{kind}_full")) / int(read(bat / f"{kind}_full_design")))
+            except (TypeError, ValueError, ZeroDivisionError):
+                pass
+    return None
+
+
+def nvidia_cards():
+    ids = []
+    for dev in Path("/sys/bus/pci/devices").glob("*"):
+        if read(dev / "vendor") == "0x10de" and (read(dev / "class") or "").startswith("0x03"):
+            ids.append(int(read(dev / "device"), 16))
+    return ids
+
+
+def failing_drives():
+    """Names of drives that report their own failure. UDisks lets ordinary users read this."""
+    try:
+        from gi.repository import Gio
+        bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
+        objects = bus.call_sync("org.freedesktop.UDisks2", "/org/freedesktop/UDisks2",
+                                "org.freedesktop.DBus.ObjectManager", "GetManagedObjects",
+                                None, None, Gio.DBusCallFlags.NONE, 10000).unpack()[0]
+    except Exception:   # no UDisks, or it did not answer
+        return None
+    bad = []
+    for faces in objects.values():
+        drive = "org.freedesktop.UDisks2.Drive"
+        if (faces.get(f"{drive}.Ata", {}).get("SmartFailing")
+                or faces.get("org.freedesktop.UDisks2.NVMe.Controller", {}).get("SmartCriticalWarning")):
+            bad.append(faces.get(drive, {}).get("Model") or "A drive")
+    return bad
+
+
+def firmware_updates():
+    try:
+        devices = json.loads(run("fwupdmgr", "get-updates", "--json", timeout=40))["Devices"]
+        return [d["Name"] for d in devices if d.get("Releases")]
+    except (TypeError, ValueError, KeyError):
+        return []
+
+
+def online():
+    try:
+        from gi.repository import Gio
+        return Gio.NetworkMonitor.get_default().get_network_available()
+    except ImportError:
+        return None
+
+
+def gather():
+    staged, age = system_versions()
+    disk = shutil.disk_usage("/var" if Path("/var/home").exists() else "/")
+    memory = re.search(r"MemTotal:\s+(\d+)", read("/proc/meminfo") or "")
+    firewall = subprocess.run(["systemctl", "is-active", "-q", "firewalld"]).returncode == 0
+    return {
+        "online": online(), "staged": staged, "age": age,
+        "backup": backup_set_up(), "free": disk.free / 1e9, "total": disk.total / 1e9,
+        "encrypted": encrypted(), "battery": battery_health(),
+        "laptop": any(Path("/sys/class/power_supply").glob("BAT*")),
+        "secure_boot": secure_boot(), "firewall": firewall,
+        "nvidia": nvidia_cards(), "nvidia_driver": Path("/usr/bin/nvidia-smi").exists(),
+        "failing": failing_drives(), "firmware": firmware_updates(),
+        "memory": round(int(memory[1]) / 1e6) if memory else None, "kvm": Path("/dev/kvm").exists(),
+    }
+
+
+def evaluate(f):
+    out = []
+
+    def add(*args):
+        out.append(Check(*args))
+
+    if f["failing"]:
+        add("drive", "urgent", f"{f['failing'][0]} is failing",
+            "The drive itself reports that it may stop working. Copy your files to another drive today, "
+            "then replace it.", "Back up now", "jorix-backup")
+    elif f["failing"] is not None:
+        add("drive", "ok", "No drive reports a fault", "")
+
+    if f["online"] is False:
+        add("online", "do", "This PC is not connected to the internet",
+            "Updates and new apps need a connection.", "Open network settings", "systemsettings kcm_networkmanagement")
+    elif f["online"]:
+        add("online", "ok", "Connected to the internet", "")
+
+    if f["staged"]:
+        add("update", "do", "An update is ready", "Restart when it suits you. Your current version is kept, "
+            "so you can go back.", "Restart", RESTART)
+    elif f["age"] is not None and f["age"] > 45:
+        add("update", "do", f"This version of Jorix OS is {f['age']} days old",
+            "Jorix OS normally updates itself. Updating now brings the latest security fixes.",
+            "Update now", "jorix-update")
+    elif f["age"] is not None:
+        add("update", "ok", "Jorix OS is up to date", "Updates download by themselves.")
+
+    if f["free"] < 10 or f["free"] / f["total"] < 0.05:
+        add("space", "do", f"Only {f['free']:.0f} GB of space is left",
+            "Updates and apps can fail when the drive is full. This removes app parts nothing uses any more; "
+            "your files are not touched.", "Free up space", "terminal:flatpak uninstall --unused; " + HOLD)
+    else:
+        add("space", "ok", f"{f['free']:.0f} GB of space is free", "")
+
+    if f["backup"]:
+        add("backup", "ok", "A backup is set up in Pika Backup", "Open Pika Backup to see when it last ran.")
+    else:
+        add("backup", "do", "Your files are not backed up",
+            "If this drive fails or the PC is lost, your files go with it. You need an external drive.",
+            "Set up backup", "jorix-backup")
+
+    # Turing (GTX 16 and RTX 20) and newer cards have ids from 0x1e00 and work with the open driver.
+    if any(i >= 0x1e00 for i in f["nvidia"]) and not f["nvidia_driver"]:
+        add("graphics", "do", "Your Nvidia card needs the Nvidia version of Jorix OS",
+            "This version has only basic support for the card, so games run slowly.",
+            "Switch version", "terminal:" + SWITCH_NVIDIA)
+    elif f["nvidia"] and not f["nvidia_driver"]:
+        add("graphics", "note", "This older Nvidia card has basic support only",
+            "The Nvidia version of Jorix OS needs a GTX 16, RTX 20 or newer card. Everyday work is fine; "
+            "demanding games are not.")
+    else:
+        add("graphics", "ok", "The graphics driver is right for this PC", "")
+
+    if f["firewall"]:
+        add("firewall", "ok", "The firewall is on", "")
+    else:
+        add("firewall", "do", "The firewall is off", "Other devices on the network can reach programs on this PC.",
+            "Turn on firewall", "pkexec systemctl enable --now firewalld")
+
+    if f["firmware"]:
+        add("firmware", "do", f"New firmware for {f['firmware'][0]}",
+            "Firmware is the software built into the hardware. Plug a laptop in before you start.",
+            "Install firmware", "terminal:fwupdmgr update; " + HOLD)
+
+    if f["secure_boot"]:
+        add("secure-boot", "ok", "Secure Boot is on", "")
+    elif f["secure_boot"] is False:
+        add("secure-boot", "note", "Secure Boot is off",
+            "It stops tampered software from starting before Jorix OS. The guide has the steps to turn it on.",
+            "Read the guide", f"xdg-open {SOURCE}/INSTALL.md")
+
+    if f["encrypted"]:
+        add("encryption", "ok", "Your drive is encrypted", "")
+    elif f["encrypted"] is False and f["laptop"]:
+        add("encryption", "note", "This laptop's drive is not encrypted",
+            "Anyone who takes the laptop can read your files. Encryption can only be chosen when installing.",
+            "Read the guide", f"xdg-open {SOURCE}/INSTALL.md")
+
+    if f["battery"] is not None and f["battery"] < 60:
+        add("battery", "note", f"The battery holds {f['battery']}% of what it did when new",
+            "It runs down much sooner than it used to. A new battery fixes that.")
+    elif f["battery"] is not None:
+        add("battery", "ok", f"The battery holds {f['battery']}% of what it did when new", "")
+
+    order = ["urgent", "do", "note", "ok"]
+    return sorted(out, key=lambda c: order.index(c.level))
+
+
+def headline(checks):
+    todo = [c for c in checks if c.level in ("urgent", "do")]
+    if any(c.level == "urgent" for c in todo):
+        return "Act on this today"
+    words = ["", "One thing needs you", "Two things need you", "Three things need you", "Four things need you"]
+    if not todo:
+        return "This PC is in good shape"
+    return words[len(todo)] if len(todo) < len(words) else f"{len(todo)} things need you"
+
+
+def full_windows(f):
+    """Can this PC run a complete Windows in WinBoat? One plain sentence."""
+    if not f["kvm"]:
+        return "Not ready on this PC: turn on virtualisation in its setup screen (often called VT-x, AMD-V or SVM)."
+    if f["memory"] is not None and f["memory"] < 7:
+        return f"This PC has {f['memory']} GB of memory. Windows inside Jorix OS needs about 8 GB in total."
+    if f["free"] < 40:
+        return f"Free up space first: it needs 32 GB and this PC has {f['free']:.0f} GB left."
+    return f"This PC is ready for it: virtualisation is on and it has {f['memory']} GB of memory."
+
+
+def find_programs(text, apps):
+    """Known Windows programs that match what a person typed, best match first."""
+    words = re.sub(r"[^a-z0-9+ ]", "", text.lower()).strip()
+    if len(words) < 2:
+        return []
+    joined = words.replace(" ", "")
+    names = [(a, (a["name"] + " " + a.get("also", "")).lower()) for a in apps]
+    return [a for a, n in sorted(names, key=lambda p: not p[1].startswith(words))
+            if words in n or joined in re.sub(r"[^a-z0-9+]", "", n)]

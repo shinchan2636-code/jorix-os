@@ -1,7 +1,7 @@
 [Desktop Entry]
-Name=Jorix Welcome
-Comment=Set up Jorix OS
-Exec=jorix-welcome
+Name=Jorix Home
+Comment=Opens at the first login, then only warns about something urgent
+Exec=jorix-welcome --login
 Icon=au.com.jrcomtech.JorixWelcome
 Terminal=false
 Type=Application

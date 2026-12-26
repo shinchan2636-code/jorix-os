@@ -242,7 +242,7 @@ rm -vf /etc/skel/.config/autostart/steam*.desktop
 dnf -yq remove steam lutris bazaar waydroid || :
 
 # Jorix OS: the live session has its own welcome dialog, and Steam and Waydroid are removed
-# above, so do not open Jorix Welcome here. The installed system is a separate image and keeps it.
+# above, so do not open Jorix Home here. The installed system is a separate image and keeps it.
 rm -f /etc/skel/.config/autostart/jorix-welcome.desktop
 
 # Don't check for verified image

@@ -1,5 +1,5 @@
 # Sourced by installed-system-test.sh after the test user has logged in.
-# Runs the real command behind each Jorix Welcome button in that user's desktop session.
+# Runs the real command behind each Jorix Home button in that user's desktop session.
 # KillMode=process: launchers such as gtk-launch exit at once, and the app must outlive them.
 u() { systemd-run --user -M jorixtest@ --collect --quiet -p KillMode=process bash -c "$1" 2>&1 | info run; }
 # Is a program matching $1 running? Shells are ignored: their command line contains the pattern too.

@@ -63,7 +63,7 @@ jobs:
           fi
 
       - name: Test the Windows helper
-        run: python3 tests/test_windows_helper.py --online
+        run: python3 tests/test_windows_helper.py --online && python3 tests/test_checks.py
 
       - name: Image Name
         id: image-name

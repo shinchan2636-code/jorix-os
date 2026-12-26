@@ -14,7 +14,7 @@ A short guide for your first week on Jorix OS. Jorix OS is a test release: this 
 | Task Manager | System Monitor |
 | Documents, Downloads, Pictures | The same folders, in your Home folder |
 
-**Jorix Welcome** opens at first login. You can open it again from the menu. It has buttons for everything in this guide.
+**Jorix Home** opens at first login. You can open it again from the menu. It has buttons for everything in this guide.
 
 ## Moving your files
 
@@ -30,13 +30,13 @@ Good to know:
 
 ## Back up your files
 
-Open **Jorix Welcome > Back up your files**. It installs Pika Backup. Pick an external drive and how often to back up.
+Open **Jorix Home > Back up your files**. It installs Pika Backup. Pick an external drive and how often to back up.
 
 Jorix OS keeps the previous version of the system, so you can go back after a bad update. That does not bring back your own files. Only a backup does.
 
 ## OneDrive and other cloud storage
 
-There is no OneDrive app from Microsoft for Linux. Use it in the browser at <https://onedrive.live.com>. To give it its own icon, use **Jorix Welcome > Turn a website into an app**.
+There is no OneDrive app from Microsoft for Linux. Use it in the browser at <https://onedrive.live.com>. To give it its own icon, use **Jorix Home > Turn a website into an app**.
 
 Google Drive, Dropbox and iCloud also work in the browser. File syncing apps for these have not been tested on Jorix OS yet.
 

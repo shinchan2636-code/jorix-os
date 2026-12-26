@@ -119,6 +119,9 @@ def install_flatpak(app):
 def main(argv):
     if argv[:1] == ["--run"] and len(argv) > 1:
         return run_with_proton(Path(argv[1]).absolute(), argv[2:])[0]
+    if argv[:1] == ["--install"] and len(argv) == 2 and re.fullmatch(r"[A-Za-z0-9_][\w.-]*", argv[1]):
+        install_flatpak({"flatpak": argv[1]})   # used by Jorix Home
+        return 0
 
     if argv:
         path = Path(argv[0]).absolute()
@@ -132,6 +135,9 @@ def main(argv):
         return 1
 
     app = known_app(path.name)
+    if app and "cant" in app:
+        dialog("--sorry", f"{app['name']}: {app['cant']}")
+        return 1
     choices = []
     if app and "flatpak" in app:
         choices += ["native", f"Install the Linux version of {app['name']} (recommended)"]
