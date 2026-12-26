@@ -1,55 +1,5 @@
-# Sourced by installed-system-test.sh after the test user has logged in.
-# Runs the real command behind each Jorix Home button in that user's desktop session.
-# KillMode=process: launchers such as gtk-launch exit at once, and the app must outlive them.
-u() { systemd-run --user -M jorixtest@ --collect --quiet -p KillMode=process bash -c "$1" 2>&1 | info run; }
-# Is a program matching $1 running? Shells are ignored: their command line contains the pattern too.
-app() { local pid; for pid in $(pgrep -u jorixtest -f "$1"); do
-  case "$(cat /proc/$pid/comm 2>/dev/null)" in ""|bash|sh|nohup|setsid|timeout) ;; *) return 0;; esac; done; return 1; }
-shot() { sleep "${2:-1}"; p "SCREENSHOT $1"; sleep 8; }
-button() { python3 - "$1" "${2:-}" <<'PY'
-import sys, yaml
-for s in yaml.safe_load(open('/usr/share/jorix/welcome.yml'))['screens']:
-    for a in s['actions']:
-        if a['id'] == sys.argv[1]:
-            print(next((o['script'] for o in a.get('options', []) if o['id'] == sys.argv[2]), a.get('script')))
-PY
-}
-wait_for() { local t=$1; shift; for _ in $(seq 1 $((t / 5))); do "$@" >/dev/null 2>&1 && return 0; sleep 5; done; return 1; }
-opens() { # name, button id, process pattern, seconds
-  u "$(button "$2")"
-  check "button-$1" wait_for "$4" app "$3"
-  shot "$1" "${5:-15}"
-  pkill -u jorixtest -f "$3"; sleep 3
-}
-echo 'jorixtest ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/zz-test
-pkill -u jorixtest -f jorix-welcome.py
-
-# Jorix Home: at later logins it stays closed, and what its fix buttons rely on is really there.
-u 'jorix-welcome --login'; sleep 130
-check home-quiet-second-login bash -c '! pgrep -u jorixtest -f jorix-welcome.py'
-u 'busctl --user introspect org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt > ~/logout.txt'; sleep 5
-check home-restart-button grep -q promptReboot /home/jorixtest/logout.txt
-u 'systemsettings --list > ~/settings.txt'; sleep 8
-check home-network-button grep -q kcm_networkmanagement /home/jorixtest/settings.txt
-check home-switch-button skopeo inspect --no-tags "docker://$(python3 -B -c 'import sys; sys.path.insert(0, "/usr/libexec"); import jorix_checks; print(jorix_checks.NVIDIA_IMAGE)')"
-for t in pkexec fwupdmgr notify-send xdg-terminal-exec; do check "home-tool-$t" command -v $t; done
-u 'jorix-open-windows --install org.videolan.VLC'
-check home-install-button wait_for 600 app 'vlc'
-shot home-installed 10
-check one-app-source test "$(runuser -u jorixtest -- flatpak remotes --columns=name | grep -c '^flathub$')" = 1
-pkill -u jorixtest vlc; sleep 3
-# a failing drive must warn even when the window stays closed
-cat > /tmp/warn.py <<'PY'
-import runpy, sys
-sys.path.insert(0, "/usr/libexec"); sys.dont_write_bytecode = True
-import jorix_checks as c, time
-real = c.gather; c.gather = lambda: real() | {"failing": ["Test drive"]}; time.sleep = lambda s: None
-sys.argv = ["jorix-welcome.py", "--login"]; runpy.run_path("/usr/libexec/jorix-welcome.py", run_name="__main__")
-PY
-u 'python3 /tmp/warn.py'
-shot home-drive-warning 8
-
-opens backup jorix-backup 'pika-backup' 600
+# The real command behind the buttons for apps, Windows programs and Android. Takes most of an hour.
+# Needs apps-lib.sh in front.
 opens store jorix-store '[Bb]azaar' 60
 opens webapps jorix-webapps 'webapp-manager' 60
 opens advanced jorix-advanced '/usr/share/yafti/yafti.yml' 60

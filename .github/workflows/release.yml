@@ -86,9 +86,22 @@ jobs:
       run_id: ${{ github.run_id }}
       candidate: ${{ needs.candidate.outputs.ref }}
 
+  home:
+    name: Update it and test Jorix Home
+    needs: [candidate, disk]
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/test-installed.yml
+    with:
+      run_id: ${{ github.run_id }}
+      candidate: ${{ needs.candidate.outputs.ref }}
+      apps: true
+      extra: home-test.sh
+
   promote:
     name: Release to everyone
-    needs: [candidate, test]
+    needs: [candidate, test, home]
     runs-on: ubuntu-24.04
     permissions:
       packages: write

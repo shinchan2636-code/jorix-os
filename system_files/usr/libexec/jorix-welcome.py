@@ -4,12 +4,14 @@
 jorix-welcome.py              open the window
 jorix-welcome.py --login      at login: open the first time, afterwards only warn about something urgent
 jorix-welcome.py --check      print the check-up as text
+jorix-welcome.py --page NAME  open on a page: "files" or the name of a tab
 
 The actions come from /usr/share/jorix/welcome.yml, the checks from jorix_checks.py.
 """
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -19,6 +21,8 @@ from pathlib import Path
 import yaml
 
 import jorix_checks as checks
+import jorix_files as files
+import jorix_fix as fix
 
 DATA = Path(os.environ.get("JORIX_DATA", "/usr/share/jorix"))
 STATE = Path.home() / ".local/state/jorix-home.json"
@@ -102,6 +106,11 @@ button.act:hover { background: #27468F; }
 button.act.main { background: #0067DD; }
 button.act.main:hover { background: #0077FF; }
 button:focus-visible, entry:focus-within, expander title:focus-visible { outline: 2px solid #00D4FF; outline-offset: 2px; }
+checkbutton { padding: 8px 0; border-spacing: 10px; }
+checkbutton check { background: #132C66; border: 1px solid #6F8BCB; color: #FFFFFF; min-width: 18px; min-height: 18px; }
+checkbutton:checked check { background: #0067DD; border-color: #0067DD; }
+progressbar trough { background: #1B346F; border: none; min-height: 8px; border-radius: 4px; }
+progressbar progress { background: linear-gradient(to right, #0077FF, #00D4FF); border: none; min-height: 8px; border-radius: 4px; }
 expander title { padding: 10px 0; font-weight: 600; }
 popover contents { background: #132C66; color: #F3F6FB; border: 1px solid #3A59A6; border-radius: 6px; padding: 6px; }
 popover button { background: none; border: none; box-shadow: none; color: #F3F6FB; padding: 8px 12px; }
@@ -266,6 +275,7 @@ class Home(Gtk.ApplicationWindow):
             b = Gtk.ToggleButton(label=text, css_classes=["nav"], group=first)
             first = first or b
             b.connect("toggled", lambda b, n=name: b.get_active() and self.go(n))
+            b.connect("clicked", lambda _, n=name: self.go(n))   # also back from the files page
             bar.pack_start(b)
             self.nav[name] = b
         self.search = Gtk.SearchEntry(placeholder_text="Can it run…? Try Photoshop", width_chars=24, max_width_chars=26)
@@ -281,11 +291,27 @@ class Home(Gtk.ApplicationWindow):
         self.pages.add_named(self.home_page(), "This PC")
         for s in SCREENS[1:]:
             self.pages.add_named(self.scroll(self.actions_page(s)), s["title"])
+        self.files_page = box(margin_start=40, margin_end=40, margin_top=28, margin_bottom=28)
+        self.pages.add_named(self.scroll(self.files_page), "files")
+        self.copying = None
+        self.connect("close-request", lambda _: self.copying and self.copying.set())
         self.found = box(margin_start=40, margin_end=40, margin_top=28, margin_bottom=28)
         self.pages.add_named(self.scroll(self.found), "search")
         first.set_active(True)
         self.connect("notify::is-active", self.focused)
         self.check()
+
+    def open_page(self, name):
+        if name == "files":
+            self.pages.set_visible_child_name("files")
+            if not self.copying:
+                self.look_for_files()
+        else:
+            next(b for b in self.nav.values() if b.get_label().lower() == name.lower()).set_active(True)
+
+    def do(self, command):
+        """A command from the check-up: a page of this window, or something to start."""
+        return (lambda: self.open_page(command[5:])) if command.startswith("page:") else command
 
     def go(self, name):
         if self.search.get_text():
@@ -333,6 +359,10 @@ class Home(Gtk.ApplicationWindow):
         return page
 
     def action_row(self, a):
+        if "fix" in a:
+            return self.fix_row(a)
+        if "page" in a:
+            return row(a["title"], a["description"], [button(a["button"], self.do("page:" + a["page"]), a["title"])])
         r = row(a["title"], a["description"],
                 [options_button(a) if "options" in a else button(a.get("button", "Open"), a["id"], a["title"])])
         if a["id"] == "jorix-winboat":
@@ -340,6 +370,170 @@ class Home(Gtk.ApplicationWindow):
             self.notes["windows"].set_visible(False)
             r.get_first_child().append(self.notes["windows"])
         return r
+
+    # --- something not working ---
+    def fix_row(self, a):
+        answer = box(False, 10, visible=False, margin_top=6)
+
+        def pressed():
+            b.set_sensitive(False)
+            clear(answer)
+            answer.append(label("Looking for the cause…", "quiet"))
+            answer.set_visible(True)
+            threading.Thread(target=work, daemon=True).start()
+
+        def work():
+            try:
+                result = fix.FIXES[a["fix"]]()
+            except Exception as e:
+                print("fix failed:", a["fix"], repr(e), file=sys.stderr)
+                result = False, "The check did not finish. Restart the PC, then try again.", None
+            GLib.idle_add(show, *result)
+
+        def show(good, text, command):
+            clear(answer)
+            answer.append(dot("ok" if good else "do"))
+            answer.append(label(text, "name"))
+            answer.get_last_child().set_hexpand(True)
+            if command:
+                answer.append(button("Open report" if a["fix"] == "report" else "Sign in" if "http" in command
+                                     else "Open settings", command, a["title"]))
+                answer.get_last_child().set_valign(Gtk.Align.START)
+            b.set_sensitive(True)
+            self.checked = 0   # look again at the PC when the person returns to the first page
+        b = button(a["button"], pressed, a["title"])
+        r = row(a["title"], a["description"], [b])
+        r.get_first_child().append(answer)
+        return r
+
+    # --- files from Windows ---
+    def files_say(self, title, text, *widgets):
+        clear(self.files_page)
+        self.files_page.append(label(title, "page-title"))
+        self.files_page.append(label(text, "quiet"))
+        self.files_page.get_last_child().set_margin_bottom(14)
+        for w in widgets:
+            self.files_page.append(w)
+
+    def look_for_files(self):
+        self.files_say("Looking for your files", "This can take a minute. If Jorix OS asks for your password, it is to "
+                       "open the Windows drive. The drive is opened for reading only.")
+
+        def work():
+            drives, locked = files.windows_drives()
+            found = []
+            for device, where in drives:
+                try:
+                    root = files.open_drive(device, where)
+                    found += files.people_on(root) if root else []
+                except OSError as e:
+                    print("cannot read", device, e, file=sys.stderr)
+            GLib.idle_add(self.show_people, found, locked)
+        threading.Thread(target=work, daemon=True).start()
+
+    def show_people(self, people, locked):
+        again = button("Look again", self.look_for_files, "Look for Windows drives again")
+        again.set_halign(Gtk.Align.START)
+        note = ("One drive is locked with BitLocker. Open it in Files with its password or recovery key, then look again."
+                if locked else "")
+        if not people:
+            again.add_css_class("main")
+            self.files_say("No Windows files found", note or "Connect the drive from your Windows PC, or an external drive "
+                           "you copied your folders to. Then look again.", again)
+            return
+        self.files_say("Bring your files from Windows", "Choose what to copy. The Windows drive is not changed, and nothing "
+                       "on this PC is overwritten. " + note)
+        for p in people:
+            self.files_page.append(label(p.name, "section"))
+            checks_of = {}
+            for f in p.folders:
+                c = Gtk.CheckButton(label=f"{f.name}: {f.files:,} {'file' if f.files == 1 else 'files'}, {files.amount(f.bytes)}",
+                                    active=f.name != "Downloads")   # mostly old installers
+                checks_of[f.name] = c
+                self.files_page.append(c)
+            if p.bookmarks:
+                self.files_page.append(label("Bookmarks from " + " and ".join(p.bookmarks) + " are included. Saved passwords "
+                                             "stay locked to Windows, so export those from the browser there.", "quiet"))
+            room = label("", "name")
+            b = button("", lambda p=p, c=checks_of: self.copy_files(p, [n for n, x in c.items() if x.get_active()]),
+                       f"Copy the files of {p.name}", main=True)
+            b.set_halign(Gtk.Align.START)
+            b.set_margin_top(12)
+            b.set_margin_bottom(22)
+
+            def count(*_, p=p, checks_of=checks_of, room=room, b=b):
+                need = sum(f.bytes for f in p.folders if checks_of[f.name].get_active())
+                free = shutil.disk_usage(Path.home()).free
+                fits = need + 5e9 < free
+                room.set_label("" if fits else f"Not enough space: this needs {files.amount(need)} and "
+                               f"{files.amount(free)} is free. Choose less.")
+                room.set_visible(not fits)
+                b.set_label(f"Copy {files.amount(need)}" if need else "Copy bookmarks")
+                b.set_sensitive(fits and bool(need or p.bookmarks))
+            for c in checks_of.values():
+                c.connect("toggled", count)
+            count()
+            self.files_page.append(room)
+            self.files_page.append(b)
+        self.files_page.append(again)
+
+    def copy_files(self, person, names):
+        self.copying = stop = threading.Event()
+        bar = Gtk.ProgressBar()
+        bar.update_property([Gtk.AccessibleProperty.LABEL], ["Copying your files"])
+        amount = label("Starting", "name")
+        amount.set_margin_top(10)
+        cancel = button("Stop copying", stop.set, "Stop copying")
+        cancel.set_halign(Gtk.Align.START)
+        cancel.set_margin_top(18)
+        self.files_say("Copying your files", "You can keep using the PC. Leave this window open and the drive connected.",
+                       bar, amount, cancel)
+        app = self.get_application()
+        awake = app.inhibit(self, Gtk.ApplicationInhibitFlags.SUSPEND | Gtk.ApplicationInhibitFlags.LOGOUT, "Copying files")
+        shown = [0.0]
+
+        def progress(done, total):
+            if time.monotonic() - shown[0] > 0.2:
+                shown[0] = time.monotonic()
+                GLib.idle_add(lambda: (bar.set_fraction(done / total if total else 1),
+                                       amount.set_label(f"{files.amount(done)} of {files.amount(total)}")) and False)
+
+        def work():
+            try:
+                result = files.bring(person, names, progress, stop.is_set)
+            except OSError as e:
+                result = e
+            GLib.idle_add(done, result)
+
+        def done(result):
+            app.uninhibit(awake)
+            self.copying = None
+            back = button("Look for more files", self.look_for_files, "Look for more files")
+            see = button("Open my files", 'nohup setsid xdg-open "$HOME" >&/dev/null', "Open my files", main=True)
+            for b in (see, back):
+                b.set_halign(Gtk.Align.START)
+                b.set_margin_top(12)
+            if isinstance(result, OSError):
+                self.files_say("Copying stopped", f"This PC could not save more files: {result.strerror}. "
+                               "What was copied is complete. Free up space, then copy again to get the rest.", back)
+                return
+            copied, here, failed = result
+            text = f"{copied:,} files copied."
+            if here:
+                text += f" {here:,} were already here."
+            if stop.is_set():
+                self.files_say("Copying stopped", text + " Copy again to get the rest.", back)
+                return
+            if person.bookmarks:
+                text += " Your bookmarks are in Documents: import that file in your browser."
+            widgets = []
+            if failed:
+                text += f" {len(failed):,} could not be read. OneDrive files that were only online are the usual reason."
+                box_ = Gtk.Expander(label="Files that were not copied")
+                box_.set_child(label("\n".join(f"{f}: {why}" for f, why in failed[:200]), "quiet"))
+                widgets.append(box_)
+            self.files_say("Your files are here" if not failed else "Most of your files are here", text, *widgets, see, back)
+        threading.Thread(target=work, daemon=True).start()
 
     # --- the check-up ---
     def focused(self, *_):
@@ -381,7 +575,7 @@ class Home(Gtk.ApplicationWindow):
             if c.level == "ok":
                 self.fine_list.append(row(c.title, c.detail, level="ok"))
                 continue
-            buttons = [button(c.label, c.command, c.title, main=first and c.level != "note")] if c.label else []
+            buttons = [button(c.label, self.do(c.command), c.title, main=first and c.level != "note")] if c.label else []
             first = False
             r = row(c.title, c.detail, buttons, c.level)
             r.get_first_child().set_tooltip_text(LEVEL_NAME[c.level])
@@ -401,9 +595,7 @@ class Home(Gtk.ApplicationWindow):
         self.pages.set_visible_child_name("search")
         clear(self.found)
         known = checks.find_programs(text, PROGRAMS)
-        words = text.lower().split()
-        actions = [a for a in ACTIONS.values()
-                   if len(text) > 2 and all(w in (a["title"] + " " + a["description"]).lower() for w in words)]
+        actions = checks.find_actions(text, ACTIONS.values())
         self.found.append(label(f"Results for {text}", "page-title"))
         for a in known[:5]:
             self.found.append(self.program_row(a))
@@ -416,7 +608,7 @@ class Home(Gtk.ApplicationWindow):
         waiting.set_margin_top(14)
         store.append(waiting)
         skip = {a.get("flatpak") for a in known}
-        GLib.timeout_add(350, self.search_store, text, store, skip)
+        GLib.timeout_add(350, self.search_store, text, store, skip, bool(known or actions))
         self.found.append(row("Have the Windows installer already?",
                               "Choose the .exe or .msi file. Jorix OS tries to run it, or suggests a better way.",
                               [button("Choose file", "jorix-open-windows", "Open a Windows program")]))
@@ -433,7 +625,7 @@ class Home(Gtk.ApplicationWindow):
         return row(a["name"], "Has a Linux version. Jorix OS installs it for you.",
                    [button("Install", f"jorix-open-windows --install {a['flatpak']}", a["name"], True)], "ok")
 
-    def search_store(self, text, store, skip):
+    def search_store(self, text, store, skip, answered):
         if self.search.get_text().strip() != text:
             return False   # still typing
 
@@ -448,7 +640,7 @@ class Home(Gtk.ApplicationWindow):
             clear(store)
             for name, about, app in found:
                 store.append(row(name, about, [button("Install", f"jorix-open-windows --install {app}", name)], "ok"))
-            if not found and not skip:
+            if not found and not answered:
                 store.append(row("Not found in the store", "Check the spelling, or try the Windows installer below."))
         threading.Thread(target=work, daemon=True).start()
         return False
@@ -465,6 +657,8 @@ def main():
             Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, 700)
             window = Home(app)
             save_state(opened=True)
+            if "--page" in sys.argv[:-1]:
+                window.open_page(sys.argv[sys.argv.index("--page") + 1])
         window.present()
     app.connect("activate", activate)
     return app.run([])
