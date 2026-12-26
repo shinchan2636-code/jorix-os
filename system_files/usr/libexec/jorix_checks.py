@@ -124,6 +124,12 @@ def online():
         return None
 
 
+def windows_drive():
+    from jorix_files import windows_drives   # it uses run() from this file
+    drives, locked = windows_drives()
+    return "locked" if locked and not drives else bool(drives)
+
+
 def gather():
     staged, age = system_versions()
     disk = shutil.disk_usage("/var" if Path("/var/home").exists() else "/")
@@ -137,6 +143,7 @@ def gather():
         "secure_boot": secure_boot(), "firewall": firewall,
         "nvidia": nvidia_cards(), "nvidia_driver": Path("/usr/bin/nvidia-smi").exists(),
         "failing": failing_drives(), "firmware": firmware_updates(),
+        "windows_drive": windows_drive(),
         "memory": round(int(memory[1]) / 1e6) if memory else None, "kvm": Path("/dev/kvm").exists(),
     }
 
@@ -227,6 +234,15 @@ def evaluate(f):
     elif f["battery"] is not None:
         add("battery", "ok", f"The battery holds {f['battery']}% of what it did when new", "")
 
+    if f["windows_drive"] is True:
+        add("windows-drive", "note", "A Windows drive is connected",
+            "Jorix OS can copy your documents, pictures and bookmarks from it. The drive is not changed.",
+            "Find my files", "page:files")
+    elif f["windows_drive"] == "locked":
+        add("windows-drive", "note", "A Windows drive is locked with BitLocker",
+            "Open it in Files with its password or recovery key. Then Jorix OS can copy your files from it.",
+            "Open Files", "nohup setsid dolphin >&/dev/null")
+
     order = ["urgent", "do", "note", "ok"]
     return sorted(out, key=lambda c: order.index(c.level))
 
@@ -261,6 +277,19 @@ def find_programs(text, apps):
     names = [(a, (a["name"] + " " + a.get("also", "")).lower()) for a in apps]
     return [a for a, n in sorted(names, key=lambda p: not p[1].startswith(words))
             if words in n or joined in re.sub(r"[^a-z0-9+]", "", n)]
+
+
+FILLER = set("a an the my is are it does do not no wont cant isnt doesnt dont with to on in of i have working work works "
+             "problem broken fix help".split())
+
+
+def find_actions(text, actions):
+    """Actions that answer what a person typed, such as "my wifi is not working"."""
+    words = [w for w in re.sub(r"[^a-z0-9 ]", "", text.lower().replace("-", "")).split() if w not in FILLER]
+    if not words or len("".join(words)) < 3:
+        return []
+    about = [(a, (a["title"] + " " + a["description"] + " " + a.get("also", "")).lower().replace("-", "")) for a in actions]
+    return [a for a, t in sorted(about, key=lambda p: words[0] not in p[0]["title"].lower()) if all(w in t for w in words)]
 
 
 def is_app(flatpak_id):

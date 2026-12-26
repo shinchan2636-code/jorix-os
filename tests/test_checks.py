@@ -8,7 +8,7 @@ import jorix_checks as c
 
 GOOD = dict(online=True, staged=False, age=3, backup=True, free=500, total=1000, encrypted=True, battery=None,
             laptop=False, secure_boot=True, firewall=True, nvidia=[], nvidia_driver=False, failing=[],
-            firmware=[], memory=16, kvm=True)
+            firmware=[], memory=16, kvm=True, windows_drive=False)
 UNKNOWN = GOOD | dict(online=None, staged=None, age=None, encrypted=None, secure_boot=None, failing=None, memory=None)
 
 
