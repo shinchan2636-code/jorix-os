@@ -18,11 +18,11 @@ on:
         default: false
         type: boolean
       extra:
-        description: "apps-test.sh: Welcome buttons, Android, Windows programs. signing-test.sh: PCs refuse unsigned updates. everyday-test.sh: automatic updates, security settings, Windows drives"
+        description: "apps-test.sh: app buttons, Android, Windows programs. home-test.sh: Jorix Home, files from Windows, fixes. signing-test.sh: PCs refuse unsigned updates. everyday-test.sh: automatic updates, security settings, Windows drives"
         required: false
         default: apps-test.sh
         type: choice
-        options: [apps-test.sh, signing-test.sh, everyday-test.sh]
+        options: [apps-test.sh, home-test.sh, signing-test.sh, everyday-test.sh]
       candidate:
         description: "Image to update to and test, e.g. ghcr.io/shinchan2636-code/jorix-os:testing"
         required: false
@@ -37,6 +37,9 @@ on:
         required: false
         default: false
         type: boolean
+      extra:
+        required: false
+        type: string
       candidate:
         required: true
         type: string
@@ -92,7 +95,8 @@ jobs:
           set -euo pipefail
           EXTRA=()
           # signing-test.sh uses the very rule that build.sh puts on PCs
-          { echo 'signing_rule() {'; sed -n '/^if \[ -f \/etc\/pki\/containers\/jorix-os.pub/,/^fi/p' build_files/build.sh; echo '}'; cat "tests/$EXTRA_TEST"; } > extra.sh
+          { echo 'signing_rule() {'; sed -n '/^if \[ -f \/etc\/pki\/containers\/jorix-os.pub/,/^fi/p' build_files/build.sh; echo '}'
+            case $EXTRA_TEST in apps-test.sh|home-test.sh) cat tests/apps-lib.sh;; esac; cat "tests/$EXTRA_TEST"; } > extra.sh
           bash -n extra.sh
           if [ "$APPS" = "true" ]; then EXTRA+=(-smbios "type=11,value=io.systemd.credential.binary:jorix.test-apps=$(base64 -w0 extra.sh)"); fi
           if [ -n "$CANDIDATE" ]; then EXTRA+=(-smbios "type=11,value=io.systemd.credential:jorix.test-candidate=$CANDIDATE"); fi
@@ -115,7 +119,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: installed-system-test-log
+          name: installed-system-test-log${{ inputs.apps && format('-{0}', inputs.extra) || '' }}
           path: serial.log
           if-no-files-found: warn
           retention-days: 30
