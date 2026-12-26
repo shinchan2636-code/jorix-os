@@ -69,7 +69,7 @@ rm -f /etc/.gitkeep /usr/.gitkeep
 dnf -y install redhat-display-vf-fonts python3-cairo python3-pyyaml
 python3 -m py_compile /usr/libexec/jorix_checks.py /usr/libexec/jorix-welcome.py
 rm -rf /usr/libexec/__pycache__
-fc-list | grep -q 'Red Hat Display'
+fc-list | grep 'Red Hat Display' >/dev/null
 # everything it needs is here, and the check-up survives a machine it knows nothing about
 python3 -c "import cairo, gi; gi.require_version('Gtk', '4.0'); gi.require_foreign('cairo')"
 python3 -B /usr/libexec/jorix-welcome.py --check
