@@ -131,3 +131,4 @@
 - Fault made and fixed: installing an app from the new search added a second app source for that user, and the backup button then failed (run 51944756040). All installs now use one source for the whole PC (#51).
 - Steam no longer opens by itself at login. Bazzite does that for gamers. It is still on the taskbar.
 - Backup of the old welcome window: commit `173b2a7`.
+- Taskbar for new users starts with Jorix Home instead of Bazzite's portal.
