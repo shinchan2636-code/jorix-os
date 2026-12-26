@@ -68,12 +68,15 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [ ] Android windows integrated with the desktop (multi-window)
 - [ ] Tested on real hardware, including Nvidia graphics
 
-## Stage 4: Jorix Welcome and Windows-installer helper
+## Stage 4: Jorix Home (was Jorix Welcome) and Windows-installer helper
 
 ### Must
 - [x] Jorix Welcome opens with Jorix screens. Evidence: run 51587256263 screenshot (live session)
 - [x] Jorix Welcome opens on an installed system's first login. Evidence: run 51594104965 screenshot
 - [x] The command behind the main Jorix Welcome buttons works (store, web apps, Lutris, Steam, WinBoat, open Windows program, Android set-up and open, advanced tools, links). Evidence: run 51622866581. Not run: Android extras, graphics card choice and reset
+- [x] Jorix Home, our own app, replaces Jorix Welcome: PC check-up, program search, fix buttons. Evidence: run 51951641127, screenshots `first-login` and `home-search`
+- [x] Jorix Home: advice tested for a failing drive, wrong graphics version, full drive, old laptop battery and more (`tests/test_checks.py`), and the failing-drive warning shown on a real desktop. Evidence: run 51944756040 screenshot
+- [x] All buttons still work after an app is installed from Jorix Home. Evidence: run 51951641127
 - [x] Windows-installer helper: opening a `.exe` offers the Linux app, web app, Proton or WinBoat. Evidence: run 51622866581 screenshot
 - [x] A real Windows program installs, appears in the menu and opens (7-Zip through Proton). Evidence: same run
 - [ ] WinBoat: full Windows install and one business app (needs a real PC and a Windows licence)
