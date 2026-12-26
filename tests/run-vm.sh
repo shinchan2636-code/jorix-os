@@ -27,6 +27,7 @@ qemu-system-x86_64 \
   -drive if=pflash,format=raw,readonly=on,file=$CODE \
   -drive if=pflash,format=raw,file=vars.fd \
   -drive file=disk.qcow2,if=virtio "${MEDIA[@]}" \
+  -audiodev none,id=snd -device intel-hda -device hda-duplex,audiodev=snd \
   -vga virtio -display none -device qemu-xhci -device usb-tablet \
   -qmp "unix:$PWD/qmp.sock,server,nowait" \
   -netdev user,id=n0 -device virtio-net-pci,netdev=n0 \

@@ -81,17 +81,18 @@ def person_in(home, name, drive):
     return Person(name, drive, folders, marks) if folders or marks else None
 
 
-def people_on(root):
-    """People on a Windows drive, or the folders on an external drive someone copied them to."""
+def homes(root):
+    """(folder, name) of each person on a Windows drive, or of an external drive someone copied their folders to."""
     users = root / "Users"
-    homes = []
     if users.is_dir():
-        homes = [(h, h.name) for h in sorted(users.iterdir())
-                 if h.is_dir() and not h.is_symlink() and h.name.lower() not in NOT_PEOPLE]
-    elif any((root / f).is_dir() for f in FOLDERS):
-        homes = [(root, root.name or "This drive")]
+        return [(h, h.name) for h in sorted(users.iterdir())
+                if h.is_dir() and not h.is_symlink() and h.name.lower() not in NOT_PEOPLE]
+    return [(root, root.name or "This drive")] if any((root / f).is_dir() for f in FOLDERS) else []
+
+
+def people_on(root):
     found = []
-    for home, name in homes:
+    for home, name in homes(root):
         try:
             if p := person_in(home, name, root.name):
                 found.append(p)

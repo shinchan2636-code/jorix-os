@@ -134,3 +134,9 @@
 - Taskbar for new users starts with Jorix Home instead of Bazzite's portal.
 - The taskbar change needed a second fix: Bazzite keeps its list twice, and the first login uses the other copy. The screenshot showed it, not the text checks (#54, run 51963855198).
 - Installers of 27 December, both installed with the mouse and Secure Boot on, first login shows Jorix Home: standard run 51968323858, Nvidia run 51968347756. Saved in `B:\JorixOS\iso\2026-12-27`.
+- Jorix Home copies a person's files and bookmarks from a Windows drive (`/usr/libexec/jorix_files.py`). The drive is opened read-only, nothing is overwritten, and a second run copies only what is missing. Tested with a real NTFS drive: its contents were identical before and after (run 52001422300).
+- New Fix tab (`/usr/libexec/jorix_fix.py`): finds the cause of sound, internet, Bluetooth and printer faults. Also closes a frozen program, restarts the taskbar, goes back a version and saves a report with names and addresses removed.
+- Search in Jorix Home understands problems, such as "no sound".
+- Phone linking (KDE Connect) has a button.
+- Bazzite's "Unsupported filesystem" warning for Windows drives is replaced. Jorix OS offers once per drive to copy the files (`/usr/libexec/jorix-drive-watch`).
+- The release gate now also tests Jorix Home, copying files and the fixes. The first time it ran, it held back a version (run 52001422300: the test PC had no sound card).

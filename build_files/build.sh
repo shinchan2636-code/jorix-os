@@ -69,7 +69,8 @@ rm -f /etc/.gitkeep /usr/.gitkeep
 ### Jorix Home (first-run screen and PC check-up)
 # Our own app: /usr/libexec/jorix-welcome.py, its checks in jorix_checks.py, its actions in welcome.yml.
 dnf -y install redhat-display-vf-fonts python3-cairo python3-pyyaml
-python3 -m py_compile /usr/libexec/jorix_*.py /usr/libexec/jorix-welcome.py
+python3 -m py_compile /usr/libexec/jorix_*.py /usr/libexec/jorix-welcome.py /usr/libexec/jorix-drive-watch
+test -f /usr/lib/systemd/user/ntfs-nag.service
 rm -rf /usr/libexec/__pycache__
 fc-list | grep 'Red Hat Display' >/dev/null
 # everything it needs is here, and the check-up survives a machine it knows nothing about

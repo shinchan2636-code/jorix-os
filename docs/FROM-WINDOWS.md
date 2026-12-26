@@ -18,14 +18,18 @@ A short guide for your first week on Jorix OS. Jorix OS is a test release: this 
 
 ## Moving your files
 
-1. On Windows, copy your folders (Documents, Pictures, Desktop, Downloads) to an external drive.
-2. On Jorix OS, plug the drive in, open **Files**, and copy the folders into your Home folder.
+1. Connect the drive from your Windows PC. An external drive you copied your folders to also works.
+2. Open **Jorix Home** and choose **Find my files**. Choose the folders and press **Copy**.
+
+Jorix OS copies documents, pictures, desktop, music, videos and downloads, and saves your Chrome, Edge or Brave bookmarks as a file you can import. The Windows drive is not changed. If a file with the same name is already on this PC, both are kept. If copying stops halfway, run it again: it copies only what is missing.
 
 Good to know:
 
 - Jorix OS reads drives formatted by Windows (NTFS and exFAT).
 - If the drive is locked with BitLocker, turn BitLocker off for that drive in Windows first.
 - Shut Windows down fully before you unplug the drive (hold Shift while you choose Shut down). Otherwise the drive may open read-only.
+- OneDrive files that were only online are not on the drive. Jorix Home lists the files it could not read.
+- Saved passwords stay locked to Windows. Export them from the browser on Windows.
 - Installing Jorix OS erases the PC's disk. Copy your files off **before** you install.
 
 ## Back up your files
@@ -61,6 +65,10 @@ Open **System Settings > Printers**. Most recent network and USB printers are fo
 - Double-click a `.exe` or `.msi` file. Jorix OS suggests the Linux or web version if there is one, or tries to run it.
 - Most Windows games on Steam work. Games whose anti-cheat blocks Linux do not.
 - Some Windows programs will not run. Check the program you depend on before you move for good.
+
+## When something stops working
+
+Open **Jorix Home** and choose **Fix**. It looks for the cause of sound, internet, Bluetooth and printer faults, fixes what it can and tells you what it found. You can also close a frozen program, go back to the version before the last update, or save a report for the person who helps you.
 
 ## What does not work
 

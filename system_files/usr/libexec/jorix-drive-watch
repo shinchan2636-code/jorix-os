@@ -1,0 +1,38 @@
+#!/usr/bin/python3
+"""When a drive with a person's Windows files is opened, offer once to copy them.
+
+Runs in place of Bazzite's "Unsupported filesystem" warning (ntfs-nag.service).
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "/usr/libexec")
+sys.dont_write_bytecode = True
+import jorix_files as files  # noqa: E402
+
+ASKED = Path.home() / ".local/state/jorix-drives-asked"
+events = subprocess.Popen(["findmnt", "--poll=mount", "-nu", "-t", "ntfs,ntfs3,exfat,fuseblk", "-o", "ACTION,TARGET"],
+                          stdout=subprocess.PIPE, text=True)
+for line in events.stdout:
+    where = line.split(None, 1)[1].strip()
+    drive = (files.run("findmnt", "-no", "UUID", where) or where).strip()
+    asked = ASKED.read_text().splitlines() if ASKED.exists() else []
+    open_already = subprocess.run(["pgrep", "-u", str(Path.home().stat().st_uid), "-f", "jorix-welcome.py"],
+                                  capture_output=True).returncode == 0   # it opened the drive itself
+    try:
+        if drive in asked or open_already or not Path(where, "Users").is_dir() or not files.homes(Path(where)):
+            continue
+    except OSError:
+        continue
+    ASKED.parent.mkdir(parents=True, exist_ok=True)
+    ASKED.write_text("\n".join([*asked, drive]) + "\n")
+    try:
+        answer = subprocess.run(["notify-send", "-a", "Jorix Home", "-i", "au.com.jrcomtech.JorixWelcome", "-t", "30000",
+                                 "--action=go=Find my files", "This drive has files from Windows",
+                                 "Jorix OS can copy the documents, pictures and bookmarks to this PC. The drive is not changed."],
+                                capture_output=True, text=True, timeout=120).stdout
+    except subprocess.TimeoutExpired:
+        continue
+    if answer.strip() == "go":
+        subprocess.Popen(["jorix-welcome", "--page", "files"], start_new_session=True)

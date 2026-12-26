@@ -12,7 +12,9 @@ Jorix OS is built on [Bazzite](https://bazzite.gg) (Universal Blue / Fedora Atom
 
 Jorix Home opens at the first login. It checks the PC and says in plain words what needs attention: backup, updates, drive health, free space, the right graphics version, firewall, firmware, Secure Boot, encryption and battery. Each thing that can be fixed has a button that starts the fix. Nothing it reads leaves the PC.
 
-Type the name of any Windows program and it says whether there is a Linux version, a browser version, or no way to run it.
+Type the name of any Windows program and it says whether there is a Linux version, a browser version, or no way to run it. Type "no sound" or "my wifi is not working" and it finds the cause.
+
+**Bring your files from Windows.** Connect the Windows drive and Jorix Home copies documents, pictures and bookmarks. The drive is not changed and nothing on the PC is overwritten.
 
 ## What runs on it
 

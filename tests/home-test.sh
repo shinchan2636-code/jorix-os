@@ -40,8 +40,13 @@ PY
 where=$(python3 /tmp/open.py "$loop"); p "INFO win-opened $where"
 check win-opened-read-only bash -c 'findmnt -no OPTIONS "$0" | grep -qE "^ro|,ro"' "$where"
 # root opened it for this test, so let the test user in; on a real PC the person opens it
-umount "$where"; mkdir -p /run/media/jorixtest/WINDRIVE; mount -t ntfs3 -o ro,uid=$(id -u jorixtest) "$loop" /run/media/jorixtest/WINDRIVE; chmod 755 /run/media/jorixtest
+umount "$where"
+u 'systemctl --user is-active ntfs-nag.service > ~/watch.txt'; sleep 3
+check drive-watch-runs grep -qx active /home/jorixtest/watch.txt
+mkdir -p /run/media/jorixtest/WINDRIVE; mount -t ntfs3 -o ro,uid=$(id -u jorixtest) "$loop" /run/media/jorixtest/WINDRIVE; chmod 755 /run/media/jorixtest
 runuser -u jorixtest -- bash -c 'mkdir -p ~/Documents; echo mine > ~/Documents/letter.txt'
+check drive-offer wait_for 20 app 'This drive has files from Windows'
+shot drive-offer 3
 u 'jorix-welcome --check > ~/check.txt'; sleep 25
 check home-notices-windows-drive grep -q '^note *windows-drive' /home/jorixtest/check.txt
 u 'jorix-welcome --page files'; shot home-files 20
