@@ -17,6 +17,9 @@ with tempfile.TemporaryDirectory() as tmp:
     put(raul / "Documents/desktop.ini", "junk")
     put(raul / "OneDrive - Work/Documents/cloud.txt", "cloud")
     put(raul / "Pictures/a.jpg", "jpg")
+    (raul / "Documents/letter.txt").chmod(0o777)
+    put(Path(tmp, "elsewhere/Documents/secret.txt"), "secret")
+    (raul / "OneDrive - Trap").symlink_to(Path(tmp, "elsewhere"))
     put(drive / "Users/Public/Documents/x.txt", "public")
     (raul / "Documents/My Music").symlink_to(raul / "Pictures")
     put(raul / "AppData/Local/Google/Chrome/User Data/Default/Bookmarks", json.dumps({"roots": {"bookmark_bar": {
@@ -31,6 +34,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert files.bring(people[0], ["Documents"], target=to) == (3, 0, [])
     assert (home / "Documents/letter.txt").read_text() == "mine, do not touch"
     assert (home / "Documents/letter (from Windows).txt").read_text() == "from windows"
+    assert (home / "Documents/letter (from Windows).txt").stat().st_mode & 0o777 == 0o644, "never runnable"
     assert (home / "Documents/cloud.txt").exists() and not (home / "Pictures").exists()
     assert "https://a.au/?x=1&amp;y=2" in (home / "Documents/Bookmarks from Chrome.html").read_text()
     assert files.bring(people[0], ["Documents"], target=to) == (0, 3, []), "a second run copies nothing"
