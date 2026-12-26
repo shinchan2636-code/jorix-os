@@ -33,6 +33,10 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] Jorix Welcome: "Back up your files" (Pika Backup) and "Coming from Windows?" guide (`docs/FROM-WINDOWS.md`). Evidence: run 51874999823
 - [x] Windows programs still install when GitHub's API refuses the connection (second Proton download route). Evidence: run 51874999823, with the API blocked
 - [x] `main` branch protected on GitHub: changes only through a pull request, no forced changes or deletion, owner included
+- [x] Automatic updates run by themselves and download the new version. Evidence: run 51922945060
+- [x] Security settings of a new PC: SELinux on, firewall on, remote login off, root locked, no empty passwords. Evidence: run 51922945060
+- [x] Windows-formatted drives (NTFS and exFAT) open and can be written to; printing without extra drivers is set up. Evidence: run 51922945060 (no real printer tried)
+- [ ] Decide on a stricter firewall: like Fedora, it lets local network devices reach apps on ports above 1024, which phone linking and LAN games use
 - [x] "About" screen shows Jorix OS. Evidence: run 51553642710 screenshot
 - [x] Update with rollback tested. Evidence: run 51694825063
 - [ ] A Steam game played (needs a real PC with a graphics card)
