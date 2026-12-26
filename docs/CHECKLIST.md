@@ -23,7 +23,7 @@ Sorted by MoSCoW. Tick only when there is evidence.
 ### Must
 - [x] Live ISO built by the "Build live ISO" workflow (Titanoboa). Evidence: run 51466533604, artifact `jorix-os-live-iso`, 8.07 GB
 - [x] qcow2 VM disk image built. Evidence: run 51461972236
-- [x] ISO downloaded to `B:\JorixOS\iso\2026-12-25-final`; SHA-256 matches the build (`d558e901...c148377a`), and this same file passed the install test (run 51761349905)
+- [x] ISO downloaded to `B:\JorixOS\iso\2026-12-26`; SHA-256 matches the builds (standard `28d90a66...0a926308`, Nvidia `1068fe7a...43784b24`), and these same files passed the install test (runs 51888213465 and 51892211907)
 - [x] Virtual machine boots the ISO to the desktop (UEFI, QEMU/KVM on GitHub). Evidence: run 51527399120, screenshot at minute 4 shows the KDE desktop with "Install to Hard Drive"
 - [x] Install to a virtual disk completes and the installed system boots, logs in, updates and rolls back. Evidence: runs 51694825063 and 51703289001 (installer in text mode)
 - [x] Graphical installer clicked through to "Successfully installed", then boots, updates and rolls back. Evidence: run 51728112242
@@ -95,6 +95,7 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] Bazzite Portal renamed Jorix OS Tools; its buttons that would replace Jorix OS with Bazzite are removed, with a build check
 - [x] Terminal greeting, `ujust` messages and software store notes say Jorix OS, and help links go to our support page. Command names such as `bazzite-rollback-helper` stay, because Bazzite's tools rely on them
 - [x] Nvidia version (GTX 16 series and RTX) published after its own release gate: driver 620.85.02 present for the kernel, first login, rollback. Evidence: run 51882809018
+- [x] Nvidia installer: goes through the graphical installer with Secure Boot on, then boots. Evidence: run 51892211907
 - [ ] Nvidia version tried on a PC with an Nvidia card
 - [ ] Vector or high-resolution logo originals (current files are cropped from a 1536x1024 image)
 

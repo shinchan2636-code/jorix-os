@@ -119,3 +119,5 @@
 - Fault fixed: the live USB should warn when a PC's Nvidia card needs another version, but it looked for Bazzite's image name and so never ran. It now names the right version, or says the card is not supported.
 - Fault fixed: for VS Code, the software store suggested moving to "Bazzite DX", which would have replaced Jorix OS. Removed.
 - Bazzite's wording in the terminal greeting, `ujust` messages and store notes is now Jorix OS, and help links no longer go to Bazzite's volunteers.
+- Installers of the day, both tested with Secure Boot on: standard run 51888213465, Nvidia run 51892211907. Saved in `B:\JorixOS\iso\2026-12-26`.
+- The first Nvidia installer build failed on a driver swap Bazzite does for its live USB. Both our USBs now run the same standard live desktop, and only the system they install differs.
