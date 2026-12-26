@@ -112,3 +112,6 @@
 - The ISO is now built and installed in a virtual machine every week, with Secure Boot on. GitHub emails the owner if it fails.
 - Jorix Welcome: new "Back up your files" button (installs Pika Backup) and a "Coming from Windows?" guide.
 - Mistake: while trying to protect the `main` branch, a test push went through because the protection had not been saved. It added one empty commit ("protection probe") to `main`. It changes nothing and built nothing.
+- The weekly chain was run once by hand and passed (run 51862034803).
+- Fault found by the button test: the first Windows program failed twice because Proton could not be downloaded, and the helper wrongly blamed the program. The download asks GitHub's API, which allows 60 requests an hour per internet connection; that is the likely cause but it was not proven. The helper now downloads Proton directly when that happens, checks its checksum, and runs again. The test blocks the API to prove this route every time (run 51874999823).
+- "Back up your files" tested: Pika Backup installs and opens (run 51874999823).
