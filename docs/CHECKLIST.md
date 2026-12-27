@@ -81,6 +81,8 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] Connecting a Windows drive offers to copy the files, instead of Bazzite's warning. Evidence: run 52008366061, screenshot `drive-offer`
 - [x] Fix tab: a muted PC repaired; internet, Bluetooth, printer, taskbar and report give the right answer. Evidence: run 52008366061
 - [x] Release gate also tests Jorix Home, copying files and the fixes
+- [x] Security review of Jorix Home, four fixes. Evidence: run 52024937161 (`files-not-runnable`) and `tests/test_files_and_fix.py`
+- [x] Installers with all of this, both versions. Evidence: runs 52029938827 and 52029966553
 - [x] All buttons still work after an app is installed from Jorix Home. Evidence: run 51951641127
 - [x] Windows-installer helper: opening a `.exe` offers the Linux app, web app, Proton or WinBoat. Evidence: run 51622866581 screenshot
 - [x] A real Windows program installs, appears in the menu and opens (7-Zip through Proton). Evidence: same run
