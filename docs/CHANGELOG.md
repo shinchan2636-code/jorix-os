@@ -141,3 +141,4 @@
 - Bazzite's "Unsupported filesystem" warning for Windows drives is replaced. Jorix OS offers once per drive to copy the files (`/usr/libexec/jorix-drive-watch`).
 - The release gate now also tests Jorix Home, copying files and the fixes. The first time it ran, it held back a version (run 52001422300: the test PC had no sound card).
 - Security review by hand of the new code, 27 December, four fixes: files copied from Windows are no longer marked as programs, app names from the store are quoted before use, the report opens when a folder name has an apostrophe, and links posing as OneDrive folders on a drive are ignored.
+- Final installers of 27 December, with files from Windows and the Fix tab, both installed with Secure Boot on: standard run 52029938827, Nvidia run 52029966553. Saved in `B:\JorixOS\iso\2026-12-27-final`.
