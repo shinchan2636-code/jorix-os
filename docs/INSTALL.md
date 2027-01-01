@@ -66,6 +66,13 @@ sudo mokutil --import /usr/share/ublue-os/sb_pubkey.der
 
 Type `universalblue` twice when it asks for a password, restart without the USB stick, and follow the steps above.
 
+**Secure Boot is off and you want it on?** Do this in order, or Jorix OS will not start until you turn it off again.
+
+1. In Jorix OS, open Konsole, run the command above, and type `universalblue` twice when it asks for a password.
+2. Restart. On the blue screen, follow steps 1 to 4 above.
+3. Restart again and press the key that opens the PC's setup screen (usually Del, F2 or F10). Turn **Secure Boot** on, save and restart.
+4. Open **Jorix Home**. It should say "Secure Boot is on".
+
 ## Updates and going back
 
 Updates download in the background and apply at the next restart. The previous version is kept: if an update causes trouble, restart and pick the older entry in the boot menu. Your files are not affected.
@@ -78,4 +85,4 @@ Updates download in the background and apply at the next restart. The previous v
 
 ## Help
 
-Report a problem at <https://github.com/shinchan2636-code/jorix-os/issues>.
+Tell us how it went, good or bad: [report how Jorix OS runs on your PC](https://github.com/shinchan2636-code/jorix-os/issues/new?template=pc-report.yml). For a fault, open **Jorix Home**, choose **Fix**, then **Make a report**, and attach the file.

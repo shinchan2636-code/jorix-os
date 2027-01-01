@@ -115,6 +115,14 @@ jobs:
           set -euo pipefail
           echo "$TOKEN" | skopeo login ghcr.io -u "$ACTOR" --password-stdin
           skopeo copy --all --preserve-digests "docker://$REF" "docker://$IMAGE:latest"
-          now=$(skopeo inspect --no-tags --format '{{.Digest}}' "docker://$IMAGE:latest")
-          test "$IMAGE@$now" = "$REF"
-          echo "latest is now $now"
+          # the registry can answer with the old version for a moment after a copy (run 52815381692)
+          for _ in $(seq 12); do
+            now=$(skopeo inspect --no-tags --format '{{.Digest}}' "docker://$IMAGE:latest" || true)
+            if [ "$IMAGE@$now" = "$REF" ]; then
+              echo "latest is now $now"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::latest is $now, expected $REF"
+          exit 1

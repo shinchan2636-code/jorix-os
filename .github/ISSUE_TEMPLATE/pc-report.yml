@@ -1,0 +1,51 @@
+name: How Jorix OS runs on your PC
+description: Tell us what works and what does not. Good results help as much as faults.
+title: "PC report: "
+body:
+  - type: markdown
+    attributes:
+      value: This page is public. Do not post passwords, serial numbers or anything private.
+  - type: input
+    id: pc
+    attributes:
+      label: PC make and model
+      placeholder: Dell Latitude 5420
+    validations:
+      required: true
+  - type: dropdown
+    id: version
+    attributes:
+      label: Which version?
+      options: [Standard, Nvidia]
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: How did you run it?
+      options: [From the USB stick only, Installed on the PC]
+    validations:
+      required: true
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What works?
+      options:
+        - label: Starts with Secure Boot on
+        - label: Wi-Fi
+        - label: Sound
+        - label: Sleep and wake
+        - label: Bluetooth
+        - label: Printing
+        - label: Camera
+        - label: A Steam game
+  - type: textarea
+    id: fault
+    attributes:
+      label: What does not work?
+      description: Say what you did and what you saw. Leave it empty if everything works.
+  - type: textarea
+    id: report
+    attributes:
+      label: Report file
+      description: In Jorix Home, choose Fix, then Make a report. Read the file first, then drag it in here.

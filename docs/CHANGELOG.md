@@ -142,3 +142,9 @@
 - The release gate now also tests Jorix Home, copying files and the fixes. The first time it ran, it held back a version (run 52001422300: the test PC had no sound card).
 - Security review by hand of the new code, 27 December, four fixes: files copied from Windows are no longer marked as programs, app names from the store are quoted before use, the report opens when a folder name has an apostrophe, and links posing as OneDrive folders on a drive are ignored.
 - Final installers of 27 December, with files from Windows and the Fix tab, both installed with Secure Boot on: standard run 52029938827, Nvidia run 52029966553. Saved in `B:\JorixOS\iso\2026-12-27-final`.
+
+## 2 January 2027
+
+- The week in between: both versions rebuilt, tested and released themselves every night. One Nvidia release stopped on 30 December (run 52815381692). All its tests had passed, but the release step read the version back before the registry had caught up. It now waits up to two minutes and says what it saw.
+- The install guide now has the steps for turning Secure Boot on. Jorix Home already pointed there, but they were missing.
+- New: `docs/PC-TEST.md`, a one-hour test for a real PC, and a form on GitHub for people to report how Jorix OS runs on theirs.
