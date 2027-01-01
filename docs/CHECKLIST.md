@@ -52,7 +52,7 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] No failed services after boot
 - [x] Update downloads, stages and boots. Evidence: same run, booted digest changed
 - [x] Recovery: previous version kept and rollback can be queued
-- [ ] Tested on real hardware (drivers, Wi-Fi, graphics, sound, suspend). A virtual machine cannot prove this
+- [ ] Tested on real hardware (drivers, Wi-Fi, graphics, sound, suspend). A virtual machine cannot prove this. Use `docs/PC-TEST.md`
 - [x] Rollback actually booted back into. Evidence: run 51600768372
 
 ## Stage 3: Android first-boot setup
@@ -130,6 +130,9 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] Credits and licences for Bazzite, Universal Blue, Fedora, WinBoat and Waydroid in the README
 - [ ] Trademark check of the name by a professional
 - [x] Install guide: `docs/INSTALL.md`
+- [x] Steps to turn Secure Boot on afterwards, in the install guide (written 2 January 2027, not yet tried on a real PC)
+- [x] Real-PC test list: `docs/PC-TEST.md`, and a public report form on GitHub
+- [x] Release step waits for the registry, after a release stopped on 30 December. Evidence: run 53210074561
 
 ### Should
 - [ ] Download page

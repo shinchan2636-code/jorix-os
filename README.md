@@ -43,6 +43,8 @@ Jorix OS does not include Windows or macOS. No operating system can promise that
 ## Project documents
 
 - [Install guide](docs/INSTALL.md)
+- [Test list for a real PC](docs/PC-TEST.md)
+- [Report how it runs on your PC](https://github.com/shinchan2636-code/jorix-os/issues/new?template=pc-report.yml)
 - [Coming from Windows](docs/FROM-WINDOWS.md)
 - [Project plan (MoSCoW)](docs/PROJECT-PLAN.md)
 - [Checklist](docs/CHECKLIST.md)
