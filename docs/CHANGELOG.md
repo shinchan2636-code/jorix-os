@@ -152,3 +152,7 @@
 - On an installed PC the check-up now also reports a part without a driver, and graphics that run without acceleration.
 - Fault found and fixed before anyone met it: from the USB stick, opening a Windows drive would have offered to copy its files into memory. The offer is now off there.
 - Installers of 2 January 2027 with the readiness check: standard run 53288369358, Nvidia run 53288724586. Saved in `B:\JorixOS\iso\2027-01-02`.
+
+## 3 January 2027
+
+- Jorix OS now says where it comes from: "designed and developed in Australia by JrComTech", on the project page and in Jorix Home under More. The words "Australian Made" and "Made in Australia" are not used, because Australian Consumer Law has a test for those and Jorix OS is built on Fedora and Bazzite from overseas. The green and gold kangaroo logo is not used either: it needs a licence from Australian Made Campaign Ltd.

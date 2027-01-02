@@ -370,6 +370,9 @@ class Home(Gtk.ApplicationWindow):
         for a in screen["actions"]:
             if not (LIVE and a["id"] == "jorix-go-back"):   # nothing is installed yet
                 page.append(self.action_row(a))
+        if "footer" in screen:
+            page.append(label(screen["footer"], "quiet"))
+            page.get_last_child().set_margin_top(22)
         return page
 
     def action_row(self, a):

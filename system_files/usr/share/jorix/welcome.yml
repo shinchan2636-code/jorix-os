@@ -132,6 +132,7 @@ screens:
   - title: "More tools"
     tab: "More"
     description: "Phone, updates and advanced settings"
+    footer: "Jorix OS is designed and developed in Australia by JrComTech. It is built on Fedora and Bazzite."
     actions:
       - id: "jorix-phone"
         title: "Connect your phone"
