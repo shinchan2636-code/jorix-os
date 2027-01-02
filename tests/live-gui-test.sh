@@ -12,6 +12,17 @@ next() { click 406 711; sleep 8; }
 p "LIVE $(. /usr/lib/os-release; echo "$PRETTY_NAME")"
 p "INFO secure-boot $(mokutil --sb-state 2>&1 | head -1)"
 sleep 60
+# Jorix Home on the USB stick: is this PC ready? It must open by itself and name the parts of this PC.
+if pgrep -u liveuser -f jorix-welcome.py >/dev/null; then p "PASS live-home-opened"; else p "FAIL live-home-opened"; fi
+shot live-home
+timeout 90 runuser -u liveuser -- env XDG_RUNTIME_DIR="/run/user/$(id -u liveuser)" jorix-welcome --check >/tmp/ready.txt 2>&1
+info ready </tmp/ready.txt
+for part in disk network-port memory secure-boot; do
+  if grep -qE "^ok +$part " /tmp/ready.txt; then p "PASS live-ready-$part"; else p "FAIL live-ready-$part"; fi
+done
+if grep -qE " (backup|update|firewall) " /tmp/ready.txt; then p "FAIL live-ready-only-hardware"; else p "PASS live-ready-only-hardware"; fi
+if command -v liveinst >/dev/null; then p "PASS live-install-button"; else p "FAIL live-install-button"; fi
+pkill -u liveuser -f jorix-welcome.py; sleep 3   # a person would press Install in it
 systemd-run --user -M liveuser@ --collect --quiet -p KillMode=process liveinst 2>&1 | info open-installer
 sleep 90
 shot gui-1-welcome;  next

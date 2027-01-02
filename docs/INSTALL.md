@@ -43,7 +43,7 @@ Use [Fedora Media Writer](https://fedoraproject.org/workstation/download) or Ruf
 ## 3. Try it, then install
 
 1. Start the PC from the USB stick (usually F12, F10 or Esc while it starts).
-2. The desktop opens without changing your PC. Check that Wi-Fi, sound and the screen work.
+2. The desktop opens without changing your PC. **Jorix Home** opens and checks whether this PC is ready: the disk, graphics, sound, Wi-Fi and memory. Fix anything it lists before you install. Then connect to your Wi-Fi and play a sound to be sure.
 3. Open **Install to Hard Drive** and follow the steps. Check the disk name carefully before you confirm.
    - On a laptop, tick **Encrypt my data** and choose a passphrase. You type it at every start. If you forget it, the files cannot be recovered.
 4. In the automated tests the copy took from about 15 minutes to over 30 minutes. It can look still during that time.
