@@ -67,6 +67,12 @@ gtk-update-icon-cache -f /usr/share/icons/hicolor 2>/dev/null || :
 rm -f /etc/.gitkeep /usr/.gitkeep
 
 ### Jorix Home (first-run screen and PC check-up)
+# Australian English is the default (/etc/locale.conf): dates as day/month/year, A4 paper, dollars.
+# The installer starts on it too, and people can choose another language there.
+locale -a | grep -qi '^en_AU\.utf-\?8$' || dnf -y install glibc-langpack-en
+locale -a | grep -i '^en_AU\.utf-\?8$' >/dev/null
+grep -qx 'LANG=en_AU.UTF-8' /etc/locale.conf
+
 # Our own app: /usr/libexec/jorix-welcome.py, its checks in jorix_checks.py, its actions in welcome.yml.
 dnf -y install redhat-display-vf-fonts python3-cairo python3-pyyaml
 python3 -m py_compile /usr/libexec/jorix_*.py /usr/libexec/jorix-welcome.py /usr/libexec/jorix-drive-watch

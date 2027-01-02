@@ -97,6 +97,9 @@ if [ "$n" = 2 ] || [ -z "$candidate" ]; then
   home jorix-welcome --check >/tmp/home.txt 2>&1; info home </tmp/home.txt
   check home-check-up bash -c '[ "$(grep -cE "^(urgent|do|note|ok) " /tmp/home.txt)" -ge 7 ]'
   check home-sees-no-backup grep -q '^do *backup' /tmp/home.txt
+  home locale 2>&1 | grep -E '^(LANG|LC_TIME|LC_PAPER)=' | tr '\n' ' ' | info language
+  cat /etc/locale.conf | info locale-conf
+  check australian-english-available bash -c 'grep -qx LANG=en_AU.UTF-8 /usr/etc/locale.conf && locale -a | grep -qi "^en_AU\.utf-\?8$"'
   check home-remembers-opened grep -q opened /home/jorixtest/.local/state/jorix-home.json
   i=0; for k in v l c; do i=$((i + 1)); p "KEY 9$i $k"; sleep 2; done; sleep 25
   p "SCREENSHOT home-search"; sleep 10

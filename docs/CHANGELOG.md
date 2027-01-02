@@ -34,7 +34,7 @@
 
 - Added `.github/workflows/test-iso.yml`: boots the live ISO in a QEMU/KVM virtual machine on GitHub and saves a screenshot every minute. Reason: the owner's PC runs Windows 10 Home with no virtual machine software installed.
 
-- Boot test passed (run 51527399120): the ISO boots under UEFI to the KDE live desktop with the "Install to Hard Drive" icon. First two test runs failed on my own script (relative screenshot path under a daemonized QEMU), then fixed.
+- Boot test passed (run 51527399120): the ISO boots under UEFI to the KDE live desktop with the "Install to Hard Drive" icon. First two test runs failed on my own script (relative screenshot path under a QEMU running in the background), then fixed.
 - Finding: the live desktop opens "Bazzite Portal" and shows Bazzite announcements. Branding work (phase 3) must cover the portal, announcements and the installer.
 - ISO downloaded to `B:\JorixOS\iso\jorix-os-live.iso` (8,069,836,800 bytes); SHA-256 verified against the build.
 
@@ -156,3 +156,4 @@
 ## 3 January 2027
 
 - Jorix OS now says where it comes from: "designed and developed in Australia by JrComTech", on the project page and in Jorix Home under More. The words "Australian Made" and "Made in Australia" are not used, because Australian Consumer Law has a test for those and Jorix OS is built on Fedora and Bazzite from overseas. The green and gold kangaroo logo is not used either: it needs a licence from Australian Made Campaign Ltd.
+- Australian English is now the default language of the system (`/etc/locale.conf`): dates as day/month/year, A4 paper, dollars. Our own screens and guides were checked word by word and already used Australian spelling. New test `tests/test_australian_english.py` stops American spelling from coming back. The desktop's own menus come from KDE and Fedora and keep their wording.
