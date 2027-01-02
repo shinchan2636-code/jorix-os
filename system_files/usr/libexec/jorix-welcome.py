@@ -28,6 +28,7 @@ import jorix_fix as fix
 DATA = Path(os.environ.get("JORIX_DATA", "/usr/share/jorix"))
 STATE = Path.home() / ".local/state/jorix-home.json"
 APP_ID = "au.com.jrcomtech.JorixWelcome"
+LIVE = checks.is_live()   # started from the USB stick: show whether this PC is ready, and little else
 ACTIONS = {a["id"]: a for s in yaml.safe_load((DATA / "welcome.yml").read_text())["screens"] for a in s["actions"]}
 SCREENS = yaml.safe_load((DATA / "welcome.yml").read_text())["screens"]
 PROGRAMS = json.loads((DATA / "windows-apps.json").read_text())
@@ -106,6 +107,7 @@ button.act { background: #1B346F; color: #FFFFFF; border: none; box-shadow: none
 button.act:hover { background: #27468F; }
 button.act.main { background: #0067DD; }
 button.act.main:hover { background: #0077FF; }
+button.act:disabled { opacity: 0.4; }
 button:focus-visible, entry:focus-within, expander title:focus-visible { outline: 2px solid #00D4FF; outline-offset: 2px; }
 checkbutton { padding: 8px 0; border-spacing: 10px; }
 checkbutton check { background: #132C66; border: 1px solid #6F8BCB; color: #FFFFFF; min-width: 18px; min-height: 18px; }
@@ -210,7 +212,7 @@ class Wave(Gtk.DrawingArea):
         self.timer = self.pulse = None
         # what needs you sits on the crest at the right, where the wave turns gold
         self.results = list(reversed(results))
-        self.update_property([Gtk.AccessibleProperty.LABEL], [checks.headline(results)])
+        self.update_property([Gtk.AccessibleProperty.LABEL], [checks.headline(results, LIVE)])
         self.queue_draw()
 
     @staticmethod
@@ -272,7 +274,8 @@ class Home(Gtk.ApplicationWindow):
         self.pages = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=120)
         bar = Gtk.HeaderBar(title_widget=Gtk.Label())
         self.nav, first = {}, None
-        for name, text in [("This PC", "This PC")] + [(s["title"], s["tab"]) for s in SCREENS[1:]]:
+        tabs = [s for s in SCREENS[1:] if not LIVE or s["tab"] == "Fix"]   # apps are not on the USB stick
+        for name, text in [("This PC", "This PC")] + [(s["title"], s["tab"]) for s in tabs]:
             b = Gtk.ToggleButton(label=text, css_classes=["nav"], group=first)
             first = first or b
             b.connect("toggled", lambda b, n=name: b.get_active() and self.go(n))
@@ -283,14 +286,16 @@ class Home(Gtk.ApplicationWindow):
         self.search.update_property([Gtk.AccessibleProperty.LABEL], ["Find a program"])
         self.search.connect("search-changed", self.find)
         self.search.connect("stop-search", lambda e: e.set_text(""))
-        self.search.set_key_capture_widget(self)   # typing anywhere starts a search
+        self.search.set_visible(not LIVE)
+        if not LIVE:
+            self.search.set_key_capture_widget(self)   # typing anywhere starts a search
         bar.pack_end(self.search)
         self.set_titlebar(bar)
         self.set_child(self.pages)
 
         self.notes = {}
         self.pages.add_named(self.home_page(), "This PC")
-        for s in SCREENS[1:]:
+        for s in tabs:
             self.pages.add_named(self.scroll(self.actions_page(s)), s["title"])
         self.files_page = box(margin_start=40, margin_end=40, margin_top=28, margin_bottom=28)
         self.pages.add_named(self.scroll(self.files_page), "files")
@@ -341,6 +346,13 @@ class Home(Gtk.ApplicationWindow):
         self.fine_list = box()
         self.fine.set_child(self.fine_list)
         body.append(self.todo)
+        if LIVE:   # the install button stays in view, above the list of what works
+            self.install = button("Install", "liveinst", "Install Jorix OS", main=True)
+            body.append(row("Install Jorix OS on this PC", "Erases the disk you choose, with everything on it. "
+                            "Copy your files to another drive first.", [self.install]))
+            body.append(self.fine)
+            page.append(body)
+            return self.scroll(page)
         body.append(self.fine)
         body.append(label("Get started", "section", wrap=False))
         body.get_last_child().set_margin_top(22)
@@ -356,7 +368,8 @@ class Home(Gtk.ApplicationWindow):
         page.append(label(screen["description"], "quiet"))
         page.get_last_child().set_margin_bottom(10)
         for a in screen["actions"]:
-            page.append(self.action_row(a))
+            if not (LIVE and a["id"] == "jorix-go-back"):   # nothing is installed yet
+                page.append(self.action_row(a))
         return page
 
     def action_row(self, a):
@@ -569,8 +582,9 @@ class Home(Gtk.ApplicationWindow):
             self.under.set_label("Everything below still works. Reopen Jorix Home to try again.")
             return
         fine = [c for c in results if c.level == "ok"]
-        self.headline.set_label(checks.headline(results))
-        self.under.set_label(f"{len(results)} things checked just now. Nothing leaves this PC.")
+        self.headline.set_label(checks.headline(results, LIVE))
+        self.under.set_label("Checked from the USB stick. Nothing on this PC has changed." if LIVE else
+                             f"{len(results)} things checked just now. Nothing leaves this PC.")
         first = True
         for c in results:
             if c.level == "ok":
@@ -583,8 +597,12 @@ class Home(Gtk.ApplicationWindow):
             self.todo.append(r)
         self.fine.set_label(f"{len(fine)} checks are fine")
         self.fine.set_visible(bool(fine))
-        self.notes["windows"].set_label(checks.full_windows(facts))
-        self.notes["windows"].set_visible(True)
+        if LIVE:   # the list of supported parts is the proof, so show it
+            self.fine.set_expanded(not any(c.level in ("urgent", "do") for c in results))
+            self.install.set_sensitive(not any(c.level == "urgent" for c in results))
+        if "windows" in self.notes:
+            self.notes["windows"].set_label(checks.full_windows(facts))
+            self.notes["windows"].set_visible(True)
 
     # --- can it run? ---
     def find(self, entry):

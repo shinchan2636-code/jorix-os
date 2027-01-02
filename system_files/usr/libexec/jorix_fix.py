@@ -155,6 +155,10 @@ def report():
     file = folder / f"Jorix OS report {datetime.now():%Y-%m-%d %H%M}.txt"
     folder.mkdir(parents=True, exist_ok=True)
     file.write_text(clean("\n\n".join(f"== {t} ==\n{b.strip()}" for t, b in parts)) + "\n")
+    if checks.is_live():
+        return True, (f"Saved in Documents as {file.name}. This PC runs from the USB stick, so copy the file to another "
+                      "drive or send it before you turn the PC off. User name, PC name, email and network addresses "
+                      "were taken out."), f"xdg-open {shlex.quote(str(file))}"
     return True, (f"Saved in Documents as {file.name}. It stays on this PC until you send it. "
                   "User name, PC name, email and network addresses were taken out. Read it before you share it."), \
         f"xdg-open {shlex.quote(str(file))}"

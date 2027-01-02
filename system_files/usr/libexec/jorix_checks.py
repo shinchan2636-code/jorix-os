@@ -124,6 +124,41 @@ def online():
         return None
 
 
+KINDS = {"0x0280": "Wi-Fi", "0x0200": "Network port", "0x0300": "Graphics", "0x0302": "Graphics", "0x0380": "Graphics",
+         "0x0401": "Sound", "0x0403": "Sound"}
+# kind: (id, how to say it, what to do without it)
+WORDS = {"Wi-Fi": ("wifi", "Wi-Fi", "A USB Wi-Fi adapter or a network cable works instead."),
+         "Network port": ("network-port", "network port", "Wi-Fi or a USB network adapter works instead."),
+         "Graphics": ("graphics", "graphics card", "The screen works, but video and games are slow."),
+         "Sound": ("sound", "sound", "USB or Bluetooth headphones and speakers work instead.")}
+
+
+def is_live():
+    """Started from the USB stick, with nothing installed."""
+    return "rd.live.image" in (read("/proc/cmdline") or "") or Path.home().name == "liveuser"
+
+
+def parts():
+    """(kind, name, Jorix OS has a driver for it) for the parts inside this PC that need one."""
+    found = []
+    for dev in sorted(Path("/sys/bus/pci/devices").glob("*")):
+        kind = KINDS.get((read(dev / "class") or "")[:6])
+        if kind:
+            name = re.sub(r" \(rev \w+\)$", "", (run("lspci", "-s", dev.name) or "").strip()).split(": ", 1)[-1]
+            found.append((kind, name or kind, (dev / "driver").exists()))
+    return found
+
+
+def biggest_disk():
+    """Size in GB of the largest disk inside the PC, 0 if there is none, None if that could not be read."""
+    try:
+        disks = json.loads(run("lsblk", "-Jbdo", "NAME,SIZE,RM,TYPE,TRAN"))["blockdevices"]
+    except (TypeError, ValueError, KeyError):
+        return None
+    return max((int(d["size"]) / 1e9 for d in disks if d["type"] == "disk" and not d["rm"] and d["tran"] != "usb"
+                and not d["name"].startswith("zram")), default=0)
+
+
 def windows_drive():
     from jorix_files import windows_drives   # it uses run() from this file
     drives, locked = windows_drives()
@@ -135,20 +170,119 @@ def gather():
     disk = shutil.disk_usage("/var" if Path("/var/home").exists() else "/")
     memory = re.search(r"MemTotal:\s+(\d+)", read("/proc/meminfo") or "")
     firewall = subprocess.run(["systemctl", "is-active", "-q", "firewalld"]).returncode == 0
+    live = is_live()
     return {
+        "live": live, "parts": parts(), "render": any(Path("/dev/dri").glob("renderD*")),
+        "wifi": any(Path("/sys/class/net").glob("*/wireless")), "uefi": Path("/sys/firmware/efi").exists(),
+        "disk": biggest_disk(), "bluetooth": any(Path("/sys/class/bluetooth").glob("hci*")),
         "online": online(), "staged": staged, "age": age,
         "backup": backup_set_up(), "free": disk.free / 1e9, "total": disk.total / 1e9,
         "encrypted": encrypted(), "battery": battery_health(),
         "laptop": any(Path("/sys/class/power_supply").glob("BAT*")),
         "secure_boot": secure_boot(), "firewall": firewall,
         "nvidia": nvidia_cards(), "nvidia_driver": Path("/usr/bin/nvidia-smi").exists(),
-        "failing": failing_drives(), "firmware": firmware_updates(),
+        "failing": failing_drives(), "firmware": [] if live else firmware_updates(),
         "windows_drive": windows_drive(),
         "memory": round(int(memory[1]) / 1e6) if memory else None, "kvm": Path("/dev/kvm").exists(),
     }
 
 
+def hardware(f, add):
+    """Report parts Jorix OS cannot drive. True if the graphics are among them."""
+    for kind, name, driver in f["parts"]:
+        if not driver:
+            id, word, instead = WORDS[kind]
+            add("driver-" + id, "do", f"Jorix OS has no driver for the {word}", f"{name} does not work with Jorix OS. {instead}")
+    cards = [driver for kind, _, driver in f["parts"] if kind == "Graphics"]
+    if all(cards) and not f["render"]:
+        add("graphics", "do", "The graphics run without acceleration",
+            "Jorix OS has no full driver for this graphics card, so video and games are slow.")
+    return not all(cards) or not f["render"]
+
+
+def battery(f, add):
+    if f["battery"] is not None and f["battery"] < 60:
+        add("battery", "note", f"The battery holds {f['battery']}% of what it did when new",
+            "It runs down much sooner than it used to. A new battery fixes that.")
+    elif f["battery"] is not None:
+        add("battery", "ok", f"The battery holds {f['battery']}% of what it did when new", "")
+
+
+LEVELS = ["urgent", "do", "note", "ok"]
+
+
+def ready(f):
+    """From the USB stick: will Jorix OS work on this PC? Nothing here changes the PC."""
+    out = []
+
+    def add(*args):
+        out.append(Check(*args))
+
+    if not f["uefi"]:
+        add("uefi", "urgent", "This PC starts in the old BIOS mode",
+            "Jorix OS installs only on PCs that start in UEFI mode. Look for UEFI or CSM in the PC's setup screen. "
+            "Very old PCs do not have it.")
+    if f["disk"] == 0:
+        add("disk", "urgent", "No disk was found inside this PC",
+            "If it has one, look in the PC's setup screen for a storage setting called RAID or Intel RST and change "
+            "it to AHCI. Windows on that disk may then not start until you change it back.")
+    elif f["disk"] is not None and f["disk"] < 64:
+        add("disk", "note", f"The disk in this PC is {f['disk']:.0f} GB",
+            "Jorix OS is tested on 80 GB. A smaller disk leaves little room for apps and files.")
+    elif f["disk"]:
+        add("disk", "ok", f"A {f['disk']:.0f} GB disk to install on", "")
+
+    slow = hardware(f, add)
+    if any(i >= 0x1e00 for i in f["nvidia"]):
+        add("graphics", "note", "Use the Nvidia installer for this PC",
+            "Its Nvidia card gets the right driver from the Nvidia version of Jorix OS. "
+            "The standard version also installs, and Jorix Home can switch it later.")
+    elif f["nvidia"]:
+        add("graphics", "note", "This older Nvidia card has basic support only",
+            "Everyday work is fine; demanding games are not. The Nvidia version needs a GTX 16, RTX 20 or newer card.")
+    elif not slow:
+        add("graphics", "ok", "Jorix OS supports the graphics card", next(n for k, n, _ in f["parts"] if k == "Graphics"))
+    for kind in ("Wi-Fi", "Network port", "Sound"):
+        names = [n for k, n, driver in f["parts"] if k == kind and driver]
+        if names or (kind == "Wi-Fi" and f["wifi"]):   # Wi-Fi on USB is not in the list of parts
+            add(WORDS[kind][0], "ok", f"Jorix OS supports the {WORDS[kind][1]}", names[0] if names else "")
+    if not f["wifi"] and not any(k == "Wi-Fi" for k, _, _ in f["parts"]):
+        add("wifi", "note", "No Wi-Fi was found in this PC",
+            "That is normal for a desktop PC on a cable. If this PC has Wi-Fi, Jorix OS has no driver for it: "
+            "a USB Wi-Fi adapter works instead.")
+    if f["bluetooth"]:
+        add("bluetooth", "ok", "Jorix OS supports the Bluetooth", "")
+
+    if f["memory"] is not None and f["memory"] < 8:
+        add("memory", "note", f"This PC has {f['memory']} GB of memory",
+            "Jorix OS is tested with 8 GB. With less it may be slow when several programs are open.")
+    elif f["memory"] is not None:
+        add("memory", "ok", f"{f['memory']} GB of memory", "")
+    if f["secure_boot"]:
+        add("secure-boot", "ok", "Secure Boot is on",
+            "After installing, a blue screen appears once. The installer shows the steps for it.")
+    elif f["secure_boot"] is False:
+        add("secure-boot", "ok", "Secure Boot is off", "Jorix OS installs either way.")
+    if f["windows_drive"] is True:
+        add("windows-drive", "note", "This PC has a Windows drive",
+            "Installing Jorix OS on that drive erases Windows and every file on it. Copy your files to another "
+            "drive first. Afterwards Jorix Home copies them back.")
+    elif f["windows_drive"] == "locked":
+        add("windows-drive", "note", "This PC has a Windows drive locked with BitLocker",
+            "Jorix OS cannot read it, and installing on that drive erases it. Start Windows and copy your files "
+            "to another drive before you install.")
+    battery(f, add)
+    if f["online"] is False:
+        add("online", "note", "Not connected to the internet",
+            "To test the Wi-Fi, connect from the network icon on the taskbar.")
+    elif f["online"]:
+        add("online", "ok", "Connected to the internet", "")
+    return sorted(out, key=lambda c: LEVELS.index(c.level))
+
+
 def evaluate(f):
+    if f["live"]:
+        return ready(f)
     out = []
 
     def add(*args):
@@ -192,7 +326,9 @@ def evaluate(f):
             "Set up backup", "jorix-backup")
 
     # Turing (GTX 16 and RTX 20) and newer cards have ids from 0x1e00 and work with the open driver.
-    if any(i >= 0x1e00 for i in f["nvidia"]) and not f["nvidia_driver"]:
+    if hardware(f, add):
+        pass
+    elif any(i >= 0x1e00 for i in f["nvidia"]) and not f["nvidia_driver"]:
         add("graphics", "do", "Your Nvidia card needs the Nvidia version of Jorix OS",
             "This version has only basic support for the card, so games run slowly.",
             "Switch version", "terminal:" + SWITCH_NVIDIA)
@@ -228,11 +364,7 @@ def evaluate(f):
             "Anyone who takes the laptop can read your files. Encryption can only be chosen when installing.",
             "Read the guide", f"xdg-open {SOURCE}/INSTALL.md")
 
-    if f["battery"] is not None and f["battery"] < 60:
-        add("battery", "note", f"The battery holds {f['battery']}% of what it did when new",
-            "It runs down much sooner than it used to. A new battery fixes that.")
-    elif f["battery"] is not None:
-        add("battery", "ok", f"The battery holds {f['battery']}% of what it did when new", "")
+    battery(f, add)
 
     if f["windows_drive"] is True:
         add("windows-drive", "note", "A Windows drive is connected",
@@ -243,12 +375,18 @@ def evaluate(f):
             "Open it in Files with its password or recovery key. Then Jorix OS can copy your files from it.",
             "Open Files", "nohup setsid dolphin >&/dev/null")
 
-    order = ["urgent", "do", "note", "ok"]
-    return sorted(out, key=lambda c: order.index(c.level))
+    return sorted(out, key=lambda c: LEVELS.index(c.level))
 
 
-def headline(checks):
+def headline(checks, live=False):
     todo = [c for c in checks if c.level in ("urgent", "do")]
+    if live:
+        if any(c.level == "urgent" for c in todo):
+            return "Jorix OS cannot be installed on this PC yet"
+        if not todo:
+            return "This PC is ready for Jorix OS"
+        return "One thing needs a look before you install" if len(todo) == 1 else \
+            f"{len(todo)} things need a look before you install"
     if any(c.level == "urgent" for c in todo):
         return "Act on this today"
     words = ["", "One thing needs you", "Two things need you", "Three things need you", "Four things need you"]

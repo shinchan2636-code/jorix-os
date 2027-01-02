@@ -9,6 +9,7 @@ Use the Nvidia installer for a GTX 16 or RTX card. Use the standard one for ever
 If any of these fail, stop here and report it. Nothing on the PC has changed.
 
 - [ ] The desktop opens and the picture is sharp
+- [ ] Jorix Home opens and says "This PC is ready for Jorix OS". If it lists a problem, write down what it says
 - [ ] Wi-Fi connects
 - [ ] Sound plays
 - [ ] The touchpad or mouse and every keyboard key work
@@ -31,5 +32,5 @@ If any of these fail, stop here and report it. Nothing on the PC has changed.
 ## When something fails
 
 1. Open **Jorix Home**, choose **Fix**, and press the matching button.
-2. Still broken? Choose **Make a report**. It saves a file in Documents.
+2. Still broken? Choose **Make a report**. It saves a file in Documents. From the USB stick, copy that file to another drive before you turn the PC off.
 3. Send the file with the PC's make and model and what you saw.

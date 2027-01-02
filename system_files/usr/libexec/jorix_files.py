@@ -10,6 +10,7 @@ import shutil
 from collections import namedtuple
 from pathlib import Path
 
+import jorix_checks as checks
 from jorix_checks import run
 
 FOLDERS = {"Desktop": "DESKTOP", "Documents": "DOCUMENTS", "Pictures": "PICTURES", "Music": "MUSIC",

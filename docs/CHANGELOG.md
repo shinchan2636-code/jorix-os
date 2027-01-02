@@ -148,3 +148,6 @@
 - The week in between: both versions rebuilt, tested and released themselves every night. One Nvidia release stopped on 30 December (run 52815381692). All its tests had passed, but the release step read the version back before the registry had caught up. It now waits up to two minutes and says what it saw.
 - The install guide now has the steps for turning Secure Boot on. Jorix Home already pointed there, but they were missing.
 - New: `docs/PC-TEST.md`, a one-hour test for a real PC, and a form on GitHub for people to report how Jorix OS runs on theirs.
+- From the USB stick, Jorix Home now answers "is this PC ready for Jorix OS?" before anything is installed: disk, UEFI, graphics, sound, Wi-Fi, network port, Bluetooth, memory, and a warning when the PC has a Windows drive. It names each part and says when Jorix OS has no driver for it. Code: `ready()` in `/usr/libexec/jorix_checks.py`.
+- On an installed PC the check-up now also reports a part without a driver, and graphics that run without acceleration.
+- Fault found and fixed before anyone met it: from the USB stick, opening a Windows drive would have offered to copy its files into memory. The offer is now off there.

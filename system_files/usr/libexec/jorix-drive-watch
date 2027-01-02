@@ -11,6 +11,9 @@ sys.path.insert(0, "/usr/libexec")
 sys.dont_write_bytecode = True
 import jorix_files as files  # noqa: E402
 
+if files.checks.is_live():   # from the USB stick there is nowhere to copy files to
+    sys.exit()
+
 ASKED = Path.home() / ".local/state/jorix-drives-asked"
 events = subprocess.Popen(["findmnt", "--poll=mount", "-nu", "-t", "ntfs,ntfs3,exfat,fuseblk", "-o", "ACTION,TARGET"],
                           stdout=subprocess.PIPE, text=True)
