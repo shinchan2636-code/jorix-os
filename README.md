@@ -2,7 +2,7 @@
 
 A free operating system that aims to run as many kinds of apps as possible in one place.
 
-Jorix OS is built on [Bazzite](https://bazzite.gg) (Universal Blue / Fedora Atomic). It is not affiliated with or endorsed by Bazzite, Universal Blue, Fedora, Microsoft, Google or Apple.
+Jorix OS is designed and developed in Australia by JrComTech. It is built on [Bazzite](https://bazzite.gg) (Universal Blue / Fedora Atomic). It is not affiliated with or endorsed by Bazzite, Universal Blue, Fedora, Microsoft, Google or Apple.
 
 **Status: early development. Not ready for daily use.**
 
