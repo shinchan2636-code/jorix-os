@@ -132,7 +132,7 @@ Sorted by MoSCoW. Tick only when there is evidence.
 - [x] Install guide: `docs/INSTALL.md`
 - [x] Steps to turn Secure Boot on afterwards, in the install guide (written 2 January 2027, not yet tried on a real PC)
 - [x] Real-PC test list: `docs/PC-TEST.md`, and a public report form on GitHub
-- [ ] From the USB stick, Jorix Home says whether the PC is ready before installing (built 2 January 2027, evidence to follow)
+- [x] From the USB stick, Jorix Home says whether the PC is ready before installing. Evidence: run 53288369358, screenshot `live-home`, then the install passed
 - [x] Release step waits for the registry, after a release stopped on 30 December. Evidence: run 53210074561
 
 ### Should
