@@ -12,6 +12,8 @@ Jorix OS is built on [Bazzite](https://bazzite.gg) (Universal Blue / Fedora Atom
 
 **Is this PC ready?** Start from the USB stick and Jorix Home checks the disk, graphics, sound and Wi-Fi before anything is installed or changed.
 
+![From the USB stick, Jorix Home says this PC is ready and lists the parts it supports](docs/images/jorix-home-usb.jpg)
+
 Jorix Home opens at the first login. It checks the PC and says in plain words what needs attention: backup, updates, drive health, free space, the right graphics version, firewall, firmware, Secure Boot, encryption and battery. Each thing that can be fixed has a button that starts the fix. Nothing it reads leaves the PC.
 
 Type the name of any Windows program and it says whether there is a Linux version, a browser version, or no way to run it. Type "no sound" or "my wifi is not working" and it finds the cause.

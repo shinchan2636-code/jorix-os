@@ -151,3 +151,4 @@
 - From the USB stick, Jorix Home now answers "is this PC ready for Jorix OS?" before anything is installed: disk, UEFI, graphics, sound, Wi-Fi, network port, Bluetooth, memory, and a warning when the PC has a Windows drive. It names each part and says when Jorix OS has no driver for it. Code: `ready()` in `/usr/libexec/jorix_checks.py`.
 - On an installed PC the check-up now also reports a part without a driver, and graphics that run without acceleration.
 - Fault found and fixed before anyone met it: from the USB stick, opening a Windows drive would have offered to copy its files into memory. The offer is now off there.
+- Installers of 2 January 2027 with the readiness check: standard run 53288369358, Nvidia run 53288724586. Saved in `B:\JorixOS\iso\2027-01-02`.
